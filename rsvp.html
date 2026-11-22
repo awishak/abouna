@@ -17,7 +17,7 @@
      and "Add another person" puts a second set of fields under the first. From Andrew the same day:
      the film is for ages 10 and up, a parent can add a child, and anyone 16 or older gives an email. */
   .page { max-width: 600px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s5); }
-  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(40px, 10vw, 60px); line-height: 1; margin: 0 0 var(--s1); }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(40px, 10vw, 60px); line-height: 1; margin: 0 0 var(--s1); }
   .city { font-family: var(--serif); font-size: 30px; font-weight: 600; color: var(--gold); line-height: 1.1; margin-bottom: var(--s3); min-height: 33px; }
   .top { display: grid; grid-template-columns: 180px 1fr; gap: var(--s3); align-items: start; padding-bottom: var(--s4); margin-bottom: var(--s4); border-bottom: 1px solid var(--line); }
   .top img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
@@ -49,21 +49,21 @@
   .addr[hidden] { display: none; }
   .addr b { font-size: 20px; font-weight: 500; line-height: 1.3; }
   .addr span { font-size: 17px; color: var(--ink2); line-height: 1.4; }
-  .ferr { color: #f3c2ad; font-size: 16px; line-height: 1.3; }
+  .ferr { color: #a3200b; font-size: 16px; line-height: 1.3; }
   .ferr:empty { display: none; }
-  .request input[aria-invalid="true"] { border-color: #f3c2ad; }
+  .request input[aria-invalid="true"] { border-color: #a3200b; }
   .rm { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--gold); font: inherit; font-size: 17px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .add { min-height: 56px; padding: 0 16px; border: 1px dashed var(--field-line); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 18px; font-weight: 500; cursor: pointer; }
   .add:hover { border-style: solid; }
   .request .check { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; font-weight: 400; line-height: 1.4; min-height: 44px; cursor: pointer; }
   .request .check input { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; accent-color: var(--gold); flex: none; }
   .request .btn { border: 0; cursor: pointer; font-family: var(--sans); width: 100%; }
-  .request .btn:hover { background: #e4cf9f; }
+  .request .btn:hover { background: #16261b; }
   .request .btn:disabled { opacity: 0.6; cursor: default; }
   .request button:focus-visible, .request input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .msg { color: var(--ink2); font-size: 17px; }
   .msg:empty { display: none; }
-  .msg.err { color: #f3c2ad; }
+  .msg.err { color: #a3200b; }
   .trap { position: absolute; left: -5000px; }
   /* Getting there: a drawn map and numbered steps, for a screening that has them. Under the form, and again on the confirmation. */
   .way { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--line); display: grid; gap: var(--s2); }

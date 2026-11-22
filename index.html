@@ -32,8 +32,34 @@
   <a class="l gold" href="#screenings">Screenings</a>
 </div></nav>
 
-<section class="hero">
+<!-- The show card (2026-11-21, Andrew: "on the front page as a card during shows ... front card should have dropbox,
+     support(donate), info"). Hidden until /api/drop says tonight is a show, or his switch on Slate says on; ?card=1 shows
+     it on any day. Support appears once he has set the donation link on Slate. Info goes down to the site. -->
+<section class="showcard" id="showcard" hidden><div class="wrap">
+  <p class="label" id="scWhen"></p>
+  <h2 id="scCity"></h2>
+  <div class="sc">
+    <a class="sc1 main" href="/drop"><span class="big">Dropbox</span><span class="line">Images, ideas, and more.</span><span class="go" aria-hidden="true">→</span></a>
+    <a class="sc1" id="scSupport" href="#" target="_blank" rel="noopener" hidden><span class="big">Support</span><span class="go" aria-hidden="true">→</span></a>
+    <a class="sc1" href="#site"><span class="big">Info</span><span class="go" aria-hidden="true">↓</span></a>
+  </div>
+</div></section>
+<script>
+(function(){
+  var force=/[?&]card=1/.test(location.search);
+  fetch('/api/drop'+(force?'?preview=1':'')).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.on)return;
+    var el=document.getElementById('showcard');
+    if(j.show){document.getElementById('scWhen').textContent=j.show.when;document.getElementById('scCity').textContent=j.show.city}
+    if(j.support){var a=document.getElementById('scSupport');a.href=j.support;a.hidden=false}
+    el.hidden=false;
+  }).catch(function(){});
+})();
+</script>
+
+<section class="hero" id="site">
   <video autoplay muted loop playsinline><source src="/Website_Loop.m4v" type="video/mp4"></video>
+  <div class="fog" aria-hidden="true"><i></i><i></i></div>
   <div class="wrap">
     <div><p class="label">A Series by Andrew Ishak</p><h1>ABOUNA</h1></div>
     <div class="lower"><p class="sub">The Story Continues with Episode Two</p>
@@ -42,49 +68,49 @@
 </section>
 
 <section class="doors"><div class="wrap"><div class="tiles">
-  <a class="tile pic" href="#screenings" style="background-image:url('/screening-03.jpg')"><span class="big">Episode Two</span><span class="line">Coming to a city near you this fall and winter.</span><span class="go">Screenings →</span></a>
-  <a class="tile pic" href="https://www.youtube.com/watch?v=4N2Zf_vJ8cY" target="_blank" rel="noopener" style="background-image:url('/ep1-door.jpg')"><span class="big">Episode One</span><span class="line">Available now to stream.</span><span class="go">Watch Now →</span></a>
-  <a class="tile pic" href="#bts" style="background-image:url('/bts-04.jpeg')"><span class="big">Cast and Crew</span><span class="line">Behind the Scenes</span><span class="go">See pictures →</span></a>
+  <a class="tile pic" href="#screenings" style="--pic:url('/screening-03.jpg')"><span class="big">Episode Two</span><span class="line">Coming to a city near you this fall and winter.</span><span class="go">Screenings →</span></a>
+  <a class="tile pic" href="https://www.youtube.com/watch?v=4N2Zf_vJ8cY" target="_blank" rel="noopener" style="--pic:url('/ep1-door.jpg')"><span class="big">Episode One</span><span class="line">Available now to stream.</span><span class="go">Watch Now →</span></a>
+  <a class="tile pic" href="#bts" style="--pic:url('/bts-04.jpeg')"><span class="big">Cast and Crew</span><span class="line">Behind the Scenes</span><span class="go">See pictures →</span></a>
 </div></div></section>
 
-<section id="screenings"><div class="wrap">
+<section class="grove" id="screenings"><div class="wrap">
   <div class="head"><p class="label">Screenings</p><h2>See Abouna</h2></div>
   <div class="sintro">
     <p class="lead">Each screening of Abouna will be followed by a Q&amp;A with the director, unless otherwise noted. Members of all faiths and those outside of a faith community are very welcome. Information about other screenings coming soon.</p>
     <div class="photos"><img src="/screening-01.jpg" alt=""><img src="/screening-02.jpg" alt=""></div>
   </div>
-  <div class="show"><div class="day">Nov 6</div><div class="what"><b>New York, NY</b><span>Beacon of Faith Conference · NYU C95 Lecture Hall, 238 Thompson St · 7 PM · Q&amp;A with director</span></div><div class="acts"><a class="btn" href="https://www.zeffy.com/en-US/ticketing/bof--2026" target="_blank" rel="noopener" data-tickets>Register ($20)</a><a class="btn ghost" href="/poster-new-york.jpg" download="Abouna Episode Two - New York, November 6.jpg" data-poster="/poster-new-york-web.jpg" data-name="New York, November 6">Poster</a></div></div>
+  <div class="show first"><div class="day">Nov 6</div><div class="what"><b>New York, NY</b><span>Beacon of Faith Conference · NYU C95 Lecture Hall, 238 Thompson St · 7 PM · Q&amp;A with director</span></div><div class="acts"><a class="btn" href="https://www.zeffy.com/en-US/ticketing/bof--2026" target="_blank" rel="noopener" data-tickets>Register ($20)</a><a class="btn ghost" href="/poster-new-york.jpg" download="Abouna Episode Two - New York, November 6.jpg" data-poster="/poster-new-york-web.jpg" data-name="New York, November 6">Poster</a></div></div>
   <div class="show"><div class="day">Dec 4</div><div class="what"><b>Santa Clara, CA</b><span>Vari Hall Film Studio · 7:30 PM · Q&amp;A with director</span></div><div class="acts"><a class="btn" href="/rsvp?s=santa-clara-2026-12-04">Register (Free)</a></div></div>
   <div class="show"><div class="day">Dec 8</div><div class="what"><b>Natick, MA (Boston)</b><span>St. Mark Coptic Orthodox Church · 7:30 PM · Q&amp;A with director</span></div><div class="acts"><a class="btn" href="/rsvp?s=boston-2026-12-08">Register (Free)</a></div></div>
   <div class="show"><div class="day">Dec 10</div><div class="what"><b>Fairfax, VA (DC)</b><span>St. Mark Coptic Orthodox Church · 7:30 PM · Q&amp;A with director</span></div><div class="acts"><a class="btn" href="/rsvp?s=dc-2026-12-10">Register (Free)</a></div></div>
   <div class="show"><div class="day">Feb 4</div><div class="what"><b>Davis, CA</b><span>UC Davis · Room to be announced · 7:30 PM · Q&amp;A with director</span></div><div class="acts"><a class="btn" href="/rsvp?s=davis-2027-02-04">Register (Free)</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Toronto, ON</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Toronto%2C+ON">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Austin, TX</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Austin%2C+TX">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Sacramento, CA</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Sacramento%2C+CA">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Berkeley, CA</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Berkeley%2C+CA">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Orange County, CA</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Orange+County%2C+CA">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Las Vegas, NV</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Las+Vegas%2C+NV">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Cleveland, OH</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Cleveland%2C+OH">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Farmington Hills, MI (Detroit)</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Farmington+Hills%2C+MI+%28Detroit%29">Keep me posted</a></div></div>
-  <div class="show"><div class="day">TBD</div><div class="what"><b>Streaming Release on YouTube</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Streaming+Release+on+YouTube">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Toronto, ON</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Toronto%2C+ON">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Austin, TX</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Austin%2C+TX">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Sacramento, CA</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Sacramento%2C+CA">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Berkeley, CA</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Berkeley%2C+CA">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Orange County, CA</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Orange+County%2C+CA">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Las Vegas, NV</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Las+Vegas%2C+NV">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Cleveland, OH</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Cleveland%2C+OH">Keep me posted</a></div></div>
+  <div class="show tbd"><div class="day">TBD</div><div class="what"><b>Farmington Hills, MI (Detroit)</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Farmington+Hills%2C+MI+%28Detroit%29">Keep me posted</a></div></div>
+  <div class="show tbd last"><div class="day">TBD</div><div class="what"><b>Streaming Release on YouTube</b></div><div class="acts"><a class="btn ghost" href="/signup?screening=Streaming+Release+on+YouTube">Keep me posted</a></div></div>
   <div class="cta" style="margin-top:var(--s3)"><a class="btn" href="/request">Request a Screening</a><a class="btn ghost" href="/signup">Stay Updated</a></div>
 </div>
 <div id="map"></div>
 </section>
 
-<section class="story" id="story"><div class="wrap">
+<section class="grove story" id="story"><div class="wrap">
   <div class="head"><p class="label">The Abouna Series</p><h2>The Story Continues</h2></div>
   <div class="alt"><img src="/ep1-still.jpg" alt=""><div><h3>Episode One</h3><p>In Episode 1, Father Beemen Kolta (called "Abouna" by his congregants) is a newly ordained Coptic Orthodox priest doing his best to serve the people of his church while feeling like he's in over his head. Through conversations with loved ones and memories of his childhood and father, he comes to recognize that the very culture he loves might be getting in the way of his congregants' spiritual growth. By the end, he's made a decision about how to make Christ's message more accessible to everyone.</p></div></div>
   <div class="alt flip"><img src="/ep2-still.jpg" alt=""><div><h3>Episode Two</h3><p>Now, Father Beemen is putting that conviction into action. But when a well-intentioned attempt to modernize his church backfires, he's left scrambling, navigating a high-stakes visit from an authority figure while questioning his own ability to lead. And just when he feels most lost, it takes a good friend to show him what he couldn't see on his own.</p></div></div>
 </div></section>
 
-<section id="bts">
+<section class="grove" id="bts">
   <div class="wrap"><div class="head"><p class="label">Behind the Scenes</p><h2>Making Abouna</h2><p class="lead">A look at the people, places, and moments that brought the story to life.</p></div></div>
   <div class="wrap"><div class="four"><img src="/reel-01.jpg" alt="" data-slot="0"><img src="/reel-02.jpg" alt="" data-slot="1"><img src="/reel-04.jpg" alt="" data-slot="2"><img src="/reel-06.jpg" alt="" data-slot="3"></div></div>
   <div class="reel"><div class="track"><button type="button" data-pic="reel-01.jpg"><img src="/reel-01.jpg" alt=""></button><button type="button" data-pic="reel-02.jpg"><img src="/reel-02.jpg" alt=""></button><button type="button" data-pic="reel-04.jpg"><img src="/reel-04.jpg" alt=""></button><button type="button" data-pic="reel-06.jpg"><img src="/reel-06.jpg" alt=""></button><button type="button" data-pic="reel-07.jpg"><img src="/reel-07.jpg" alt=""></button><button type="button" data-pic="reel-08.jpg"><img src="/reel-08.jpg" alt=""></button><button type="button" data-pic="reel-09.jpg"><img src="/reel-09.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-10.jpg"><img src="/reel-10.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-11.jpg"><img src="/reel-11.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-12.jpg"><img src="/reel-12.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-13.jpg"><img src="/reel-13.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-14.jpg"><img src="/reel-14.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-15.jpg"><img src="/reel-15.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-16.jpg"><img src="/reel-16.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-17.jpg"><img src="/reel-17.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-18.jpg"><img src="/reel-18.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-19.jpg"><img src="/reel-19.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-20.jpg"><img src="/reel-20.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-21.jpg"><img src="/reel-21.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-22.jpg"><img src="/reel-22.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-23.jpg"><img src="/reel-23.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-24.jpg"><img src="/reel-24.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-25.jpg"><img src="/reel-25.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-26.jpg"><img src="/reel-26.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-03.jpg"><img src="/reel-03.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-27.jpg"><img src="/reel-27.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-28.jpg"><img src="/reel-28.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-05.jpg"><img src="/reel-05.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-29.jpg"><img src="/reel-29.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-30.jpg"><img src="/reel-30.jpg" alt="" loading="lazy"></button><button type="button" data-pic="reel-31.jpg"><img src="/reel-31.jpg" alt="" loading="lazy"></button></div></div>
 </section>
 
-<section id="crew"><div class="wrap">
+<section class="grove" id="crew"><div class="wrap">
   <div class="head"><p class="label">Behind the Scenes</p><h2>Cast and Crew</h2></div>
   <div class="names">
     <div><b>Andrew Ishak</b><span>Cast and crew</span></div><div><b>Dina Hanna</b><span>Cast</span></div><div><b>Heather Ishak</b><span>Crew</span></div><div><b>Theo Ishak</b><span>Crew</span></div><div><b>Andrew Abdelmalak</b><span>Crew</span></div><div><b>Sandra Adly</b><span>Cast</span></div><div><b>Smyrna Agib</b><span>Cast</span></div><div><b>John Ameen</b><span>Cast</span></div><div><b>Sandy Elgendy</b><span>Cast</span></div><div><b>Joe Hanna</b><span>Crew</span></div><div><b>Evie Ishak</b><span>Crew</span></div><div><b>Ragaa Ishak</b><span>Cast</span></div><div><b>Sullivan Misner</b><span>Crew</span></div><div><b>Andrew Moussa</b><span>Cast</span></div><div><b>Mary Moussa</b><span>Cast</span></div><div><b>Besada Nakhla</b><span>Cast</span></div><div><b>Kero Nakhla</b><span>Cast</span></div><div><b>John Ramzy</b><span>Cast</span></div><div><b>Sandra Saad</b><span>Crew</span></div><div><b>Lila Sencio</b><span>Crew</span></div><div><b>Bassem Shenouda</b><span>Cast</span></div><div><b>Samar Wahba</b><span>Cast</span></div><div><b>Ivy Wu</b><span>Crew</span></div><div><b>Mario Yany</b><span>Cast</span></div><div><b>More to Come</b></div>
@@ -92,7 +118,7 @@
   </div>
 </div></section>
 
-<section id="accolades"><div class="wrap">
+<section class="grove" id="accolades"><div class="wrap">
   <div class="head"><p class="label">Accolades</p><h2>Episode One Festival Run</h2></div>
   <div class="two">
     <div class="rows">
@@ -118,7 +144,7 @@
   </div>
 </div></section>
 
-<section id="questions"><div class="wrap">
+<section class="grove" id="questions"><div class="wrap">
   <div class="head"><p class="label">FAQ</p><h2>Questions About Abouna</h2></div>
   <div class="rows">
     <details open><summary>What does "Abouna" mean?</summary><p>"Abouna" is Arabic for "our father." In the Coptic Orthodox tradition, it's the title congregants use when addressing their priest.</p></details>
@@ -134,7 +160,7 @@
   </div>
 </div></section>
 
-<section id="first-film"><div class="wrap">
+<section class="grove" id="first-film"><div class="wrap">
   <div class="head"><h2>Episode One</h2><p class="lead">Watch the first chapter of the Abouna series before Episode Two arrives.</p></div>
   <div class="two">
     <img src="/ep1-hero.png" alt="Abouna: Episode One" style="border-radius:6px">
@@ -142,7 +168,7 @@
   </div>
 </div></section>
 
-<section class="about" id="about"><div class="wrap">
+<section class="grove about" id="about"><div class="wrap">
   <div class="head"><p class="label">About the Creator</p><h2>Andrew Ishak</h2></div>
   <div class="grid">
     <figure style="margin:0"><img src="/creator-photo.png" alt=""><figcaption>Andrew Ishak, right, with his brother and two friends Anthony and Paul.</figcaption></figure>
@@ -157,7 +183,7 @@
   </div>
 </div></section>
 
-<section id="press"><div class="wrap">
+<section class="grove" id="press"><div class="wrap">
   <div class="head"><p class="label">Press Kit</p><h2>Posters</h2></div>
   <p style="margin:0 0 var(--s4)"><button type="button" class="btn" data-kit>Open the press kit</button></p>
   <div class="kit">
@@ -215,7 +241,7 @@
   if (window.L) {
     const map = L.map('map', { scrollWheelZoom: false }).setView([39.5, -98], 4);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 }).addTo(map);
-    const gold = { radius: 10, color: '#d9c08f', fillColor: '#d9c08f', fillOpacity: 0.95, weight: 2 };
+    const gold = { radius: 10, color: '#7a2e12', fillColor: '#7a2e12', fillOpacity: 0.95, weight: 2 };
     const pins = [
       ['New York, NY', 40.729, -73.9985, 'Nov 6 · Beacon of Faith Conference · NYU C95 Lecture Hall, 238 Thompson St · 7 PM'],
       ['Santa Clara, CA', 37.3541, -121.9552, 'Dec 4 · Vari Hall Film Studio · 7:30 PM'],

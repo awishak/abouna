@@ -22,6 +22,10 @@
       "destination": "/api/vid?t=:t"
     },
     {
+      "source": "/drop",
+      "destination": "/drop.html"
+    },
+    {
       "source": "/signup",
       "destination": "/signup.html"
     },

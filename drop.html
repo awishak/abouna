@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dropbox | ABOUNA</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  /* The dropbox (2026-11-21): one screen on a phone. Words, pictures, send. The words on it are Andrew's
+     ("Dropbox", "images, ideas, and more"); the field names are the plainest ones that work. */
+  .page { max-width: 640px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s5); }
+  .woods { padding: var(--s5) 0 var(--s3); background-image: linear-gradient(180deg, rgba(255,255,255,0) 40%, rgba(8,14,8,0.5)), url('/redwoods.jpg'); padding-top: 150px; }
+  .woods .in { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; padding: 0 var(--s3); }
+  .woods::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 55%; background: linear-gradient(180deg, #fff, rgba(255,255,255,0)); z-index: 1; }
+  .woods { padding-bottom: var(--s3); }
+  .woods .label { color: #fff; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(64px, 19vw, 112px); line-height: 0.9; margin: var(--s1) 0 var(--s1); letter-spacing: 0.01em; }
+  .lead { font-family: var(--serif); font-style: italic; font-size: clamp(24px, 6vw, 30px); color: #fff; }
+  .request form { grid-template-columns: 1fr 1fr; gap: var(--s2); }
+  .request textarea { font: inherit; font-size: 19px; line-height: 34px; min-height: 190px; padding: 11px 18px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff repeating-linear-gradient(180deg, transparent 0 33px, rgba(79,107,83,0.2) 33px 34px) local 0 11px; color: var(--ink); width: 100%; resize: vertical; box-shadow: 0 1px 2px rgba(42,50,44,0.08), 0 14px 30px -14px rgba(42,50,44,0.3); transform: rotate(-0.7deg); transition: transform .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s; margin-top: 8px; }
+  .request textarea:focus { transform: rotate(0deg) translateY(-2px); box-shadow: 0 1px 2px rgba(42,50,44,0.08), 0 22px 36px -16px rgba(42,50,44,0.36); }
+  .request .add { grid-column: 1 / -1; display: grid; place-items: center; gap: 4px; min-height: 104px; padding: var(--s2); border: 2px dashed var(--gold); border-radius: 12px; background: #fff; color: var(--gold); font-size: 17px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-align: center; }
+  .request .add .plus { font-family: var(--serif); font-size: 52px; line-height: 0.7; font-weight: 600; transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+  .request .add:hover .plus, .request .add.over .plus { transform: rotate(90deg) scale(1.15); }
+  .request .add:active .plus { transform: rotate(180deg) scale(0.9); }
+  .request .add:hover, .request .add.over { background: rgba(79,107,83,0.08); }
+  .request .add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .request .add:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .thumbs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); padding: 6px 4px; }
+  .thumbs:empty { display: none; }
+  .thumbs figure { position: relative; margin: 0; padding: 7px 7px 26px; border-radius: 3px; border: 1px solid var(--line); background: #fff; box-shadow: 0 1px 2px rgba(42,50,44,0.1), 0 12px 22px -10px rgba(42,50,44,0.4); transform: rotate(var(--r, 0deg)); transition: transform .2s; }
+  .thumbs figure:hover { transform: rotate(0deg) scale(1.04); z-index: 2; }
+  .thumbs figure.new { animation: land .5s cubic-bezier(.2,1.3,.4,1) both; }
+  .thumbs img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 1px; }
+  @keyframes land { from { transform: translateY(-46px) rotate(calc(var(--r, 0deg) * -3)) scale(1.18); opacity: 0; } to { transform: rotate(var(--r, 0deg)); opacity: 1; } }
+  .thumbs button { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(10,9,8,0.82); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+  .send { grid-column: 1 / -1; border: 0; cursor: pointer; font-family: var(--sans); min-height: 64px; font-size: 19px; }
+  .send:hover { background: #16261b; }
+  .send:disabled { cursor: default; background: linear-gradient(90deg, #16261b var(--p, 0%), #6f8474 var(--p, 0%)); transition: none; }
+  .send:focus-visible, .request input:focus-visible, .request textarea:focus-visible, .thumbs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .msg { grid-column: 1 / -1; min-height: 1.5em; color: var(--ink2); font-size: 17px; }
+  .msg.err { color: #a3200b; }
+  .trap { position: absolute; left: -5000px; }
+  .done { display: none; text-align: center; padding: var(--s2) 0 var(--s4); }
+  .scene { position: relative; width: 240px; height: 290px; margin: 0 auto var(--s3); }
+  .chute { position: absolute; left: 0; right: 0; top: 0; height: 152px; overflow: hidden; z-index: 2; }
+  .mini { position: absolute; left: 50%; top: 0; width: 66px; background: #fff; border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 6px 12px -6px rgba(42,50,44,0.5); transform: translate(-50%, -130px); animation: fall .8s cubic-bezier(.55,0,.95,.55) both; }
+  .mini.pol { padding: 4px 4px 13px; }
+  .mini.pol img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .mini.note { height: 80px; background: #fff repeating-linear-gradient(180deg, transparent 0 9px, rgba(79,107,83,0.45) 9px 10px) 0 12px; background-clip: content-box; padding: 0 9px 10px; }
+  @keyframes fall { from { transform: translate(calc(-50% + var(--x, 0px)), -130px) rotate(var(--a, 0deg)); } to { transform: translate(-50%, 190px) rotate(0deg); } }
+  .crate { position: absolute; left: 14px; right: 14px; bottom: 0; height: 152px; border-radius: 8px 8px 18px 18px; background-color: var(--forest); display: grid; place-items: center; padding-top: 24px; transform-origin: 50% 100%; box-shadow: 0 26px 30px -22px rgba(42,50,44,0.6); }
+  .crate::before { content: ""; position: absolute; left: -8px; right: -8px; top: 0; height: 28px; border-radius: 8px; background: #263d2e; }
+  .crate::after { content: ""; position: absolute; left: 34px; right: 34px; top: 10px; height: 8px; border-radius: 4px; background: #0d1610; }
+  @keyframes thud { 0% { transform: scale(1, 1); } 35% { transform: scale(1.05, 0.92); } 70% { transform: scale(0.98, 1.03); } 100% { transform: scale(1, 1); } }
+  .done .tick { width: 76px; height: 76px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center; color: #fff; font-size: 40px; animation: pop 0.5s cubic-bezier(.2,1.6,.4,1) both; }
+  .done h2, .done .acts { animation: rise .5s ease-out both; }
+  @keyframes rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .done h2 { margin-bottom: var(--s3); }
+  .done .acts { display: grid; gap: var(--s1); max-width: 320px; margin: 0 auto; }
+  .done button { border: 0; cursor: pointer; font-family: var(--sans); }
+  @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .done .tick, .done h2, .done .acts, .crate, .thumbs figure.new { animation: none !important; } .mini { display: none; } .request textarea { transform: none; transition: none; } }
+  @media (max-width: 640px) { .request form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="l" href="/">Abouna</a>
+  <a class="l gold" href="/#screenings">Screenings</a>
+</div></nav>
+<header class="woods"><div class="fog" aria-hidden="true"><i></i><i></i></div><div class="in">
+  <p class="label" id="where">Abouna</p>
+  <h1>Dropbox</h1>
+  <p class="lead">Images, ideas, and more.</p>
+</div></header>
+<main class="page">
+  <div id="box" class="request">
+    <form id="f" novalidate>
+      <label class="full">Your message<textarea name="text" rows="5" maxlength="4000"></textarea></label>
+      <label class="add" id="add"><span class="plus" aria-hidden="true">+</span><span>Add pictures</span><input type="file" id="pick" accept="image/*" multiple></label>
+      <div class="thumbs" id="thumbs" aria-live="polite"></div>
+      <label>Your name<input name="name" autocomplete="name" autocapitalize="words" maxlength="80"></label>
+      <label>Email or Instagram<input name="contact" autocomplete="email" autocapitalize="off" maxlength="160"></label>
+      <div class="trap" aria-hidden="true"><input type="text" name="web" tabindex="-1" value="" autocomplete="off"></div>
+      <button type="submit" class="btn send" id="go">Send</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="done" id="done">
+    <div class="scene" aria-hidden="true"><div class="chute" id="chute"></div><div class="crate" id="crate"><div class="tick" id="tick">✓</div></div></div>
+    <h2 id="doneHead" tabindex="-1">Sent</h2>
+    <div class="acts"><button type="button" class="btn" id="again">Send another</button><a class="btn ghost" href="/">Home</a></div>
+  </div>
+</main>
+<script>
+(function(){
+  var MAX=6, BIG=15*1024*1024, EDGE=2560;
+  var $=function(id){return document.getElementById(id)};
+  var f=$('f'), msg=$('msg'), thumbs=$('thumbs'), pick=$('pick'), add=$('add'), go=$('go');
+  var pics=[]; // { blob, type, url }
+  var say=function(t,err){msg.textContent=t||'';msg.className='msg'+(err?' err':'')};
+
+  // Tonight's city over the title, when the site knows there is a show.
+  fetch('/api/drop').then(function(r){return r.json()}).then(function(j){if(j&&j.show&&j.on)$('where').textContent='Abouna, '+j.show.city}).catch(function(){});
+
+  // A phone picture is shrunk to 2560 on its long side before it goes up, so a weak signal in a church hall still sends it.
+  function shrink(file){
+    return new Promise(function(done){
+      var keep=function(){done({blob:file,type:file.type})};
+      if(!/^image\/(jpeg|png|webp)$/.test(file.type))return keep();
+      var img=new Image(), url=URL.createObjectURL(file);
+      img.onload=function(){
+        var s=Math.min(1,EDGE/Math.max(img.naturalWidth,img.naturalHeight));
+        if(s===1&&file.size<3*1024*1024){URL.revokeObjectURL(url);return keep()}
+        var c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+        c.toBlob(function(b){b?done({blob:b,type:'image/jpeg'}):keep()},'image/jpeg',0.86);
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);keep()};
+      img.src=url;
+    });
+  }
+  var TILT=[-2.6,1.9,-1.3,2.7,-2,1.2];
+  function draw(fresh){
+    thumbs.innerHTML='';
+    pics.forEach(function(p,i){
+      var fig=document.createElement('figure'), im=document.createElement('img'), x=document.createElement('button');
+      im.src=p.url;im.alt='Picture '+(i+1);x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove picture '+(i+1));
+      x.onclick=function(){URL.revokeObjectURL(p.url);pics.splice(i,1);draw()};
+      fig.style.setProperty('--r',TILT[i%TILT.length]+'deg');if(fresh&&i===pics.length-1)fig.className='new';
+      fig.appendChild(im);fig.appendChild(x);thumbs.appendChild(fig);
+    });
+    add.style.display=pics.length>=MAX?'none':'';
+  }
+  async function take(files){
+    say('');
+    for(var i=0;i<files.length;i++){
+      var file=files[i];
+      if(pics.length>=MAX){say('Six pictures at a time.',true);break}
+      if(!/^image\//.test(file.type)){say('Pictures only.',true);continue}
+      var p=await shrink(file);
+      if(p.blob.size>BIG){say('That picture is over 15 MB.',true);continue}
+      p.url=URL.createObjectURL(p.blob);pics.push(p);draw(true);
+    }
+  }
+  pick.addEventListener('change',function(){take(Array.from(pick.files||[]));pick.value=''});
+  ['dragenter','dragover'].forEach(function(n){add.addEventListener(n,function(e){e.preventDefault();add.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(n){add.addEventListener(n,function(e){e.preventDefault();add.classList.remove('over')})});
+  add.addEventListener('drop',function(e){take(Array.from((e.dataTransfer&&e.dataTransfer.files)||[]))});
+
+  var post=function(b){return fetch('/api/drop',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'It did not go through.');return j})})};
+
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var d=Object.fromEntries(new FormData(f));
+    if(!String(d.text||'').trim()&&!pics.length){say('Add a message or a picture first.',true);return}
+    go.disabled=true;
+    var steps=pics.length+2, at=0, step=function(){at++;go.style.setProperty('--p',Math.round(100*at/steps)+'%')};
+    go.style.setProperty('--p','0%');
+    try{
+      var id='', paths=[];
+      if(pics.length){
+        say('Sending the pictures…');
+        var s=await post({sign:pics.map(function(p){return {type:p.type}})});
+        id=s.id;step();
+        for(var i=0;i<pics.length;i++){
+          say('Sending picture '+(i+1)+' of '+pics.length+'…');
+          var r=await fetch(s.puts[i].put,{method:'PUT',headers:{'content-type':pics[i].type},body:pics[i].blob});
+          if(!r.ok)throw new Error('Picture '+(i+1)+' did not go through. Try again.');
+          paths.push(s.puts[i].path);step();
+        }
+      }
+      say('Sending…');
+      await post({id:id,text:d.text,name:d.name,contact:d.contact,pics:paths,web:d.web});
+      go.style.setProperty('--p','100%');
+      drop(String(d.text||'').trim());
+      $('box').style.display='none';$('done').style.display='block';$('doneHead').focus({preventScroll:true});document.querySelector('.scene').scrollIntoView({block:'center'});
+    }catch(err){say(err.message||'It did not go through. Try again.',true)}
+    go.disabled=false;
+  });
+  // What they sent falls into the box, one thing at a time: the note, then each picture. The box takes each one
+  // with a thud, then the tick.
+  function drop(text){
+    var chute=$('chute'), crate=$('crate'), things=[], GAP=0.3;
+    chute.innerHTML='';
+    if(text)things.push(null);
+    pics.forEach(function(p){things.push(p.url)});
+    things.forEach(function(u,i){
+      var m=document.createElement('div');
+      m.className='mini '+(u?'pol':'note');
+      if(u){var im=document.createElement('img');im.src=u;im.alt='';m.appendChild(im)}
+      m.style.setProperty('--a',(i%2?1:-1)*(14+i*5)+'deg');m.style.setProperty('--x',(i%2?1:-1)*(18+i*4)+'px');
+      m.style.animationDelay=(0.15+i*GAP)+'s';
+      chute.appendChild(m);
+    });
+    var end=0.15+(things.length-1)*GAP+0.62;
+    crate.style.animation='none';void crate.offsetWidth;
+    crate.style.animation='thud .3s ease-out '+0.77+'s '+things.length;
+    [$('tick'),$('doneHead'),document.querySelector('.done .acts')].forEach(function(el,i){el.style.animation='none';void el.offsetWidth;el.style.animation='';el.style.animationDelay=(end+0.2+i*0.12)+'s'});
+  }
+  // Send another keeps the name and the way to reach them, so a second one is two taps.
+  $('again').addEventListener('click',function(){
+    f.elements.text.value='';pics.forEach(function(p){URL.revokeObjectURL(p.url)});pics=[];draw();say('');
+    $('done').style.display='none';$('box').style.display='';f.elements.text.focus();
+  });
+})();
+</script>
+</body>
+</html>
