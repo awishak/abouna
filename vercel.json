@@ -14,6 +14,11 @@
       "source": "/slate",
       "destination": "https://drewi.sh/slate",
       "permanent": false
+    },
+    {
+      "source": "/pre-show",
+      "destination": "/preshow",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -24,6 +29,10 @@
     {
       "source": "/drop",
       "destination": "/drop.html"
+    },
+    {
+      "source": "/preshow",
+      "destination": "/preshow.html"
     },
     {
       "source": "/signup",

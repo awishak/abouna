@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pre-show | ABOUNA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* watchabouna.com/preshow (Andrew, 2026-11-30): the run of show for a screening night. Three views on one page.
+     The start: Pre-show and Post-show, a button each. The player: one slide filling the screen, the next key or a
+     click moves on. The editor, behind the /signups password: every slide's words, pictures, order and his notes.
+     The start and the player are the room screen of ~/.claude/DESIGN.md: the dark stage, fluid type, the site's own
+     pair of faces. The editor is the admin surface: paper, 15px, 34px targets, 16px inputs.
+     scripts/check-preshow.mjs checks the type floor and 4.5:1 contrast on all three. */
+  :root { --stage: #0f0d0c; --ink: #f6f2ec; --dim: #a79c92; --rule: #2b2622; --sage: #b5cbb0;
+    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --pink2: #57534e; --muted: #6b655f; --soft: #f0edea; --strong: #e3ded8; --accent: #7a5c1e; --late: #c81e1e; --ok: #0f766e;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  p, h1, h2, h3 { margin: 0; }
+  [hidden] { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+
+  /* The start */
+  #start { min-height: 100%; display: grid; place-items: center; padding: 32px 24px; position: relative; overflow: hidden; }
+  #start::before { content: ""; position: absolute; inset: 0; background: url('/redwoods.jpg') center / cover; opacity: 0.22; }
+  .st { position: relative; display: grid; gap: 32px; justify-items: center; text-align: center; width: min(100%, 720px); }
+  /* Plain on purpose (Andrew, 2026-11-30: "don't you dare make it look AI at all"): no spaced-out capitals, no
+     pills, no circles with initials, no fades between slides. Words in the film's serif on black, pictures square. */
+  .label { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 2.4vw, 40px); color: var(--ink); }
+  .st h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(64px, 13vw, 168px); line-height: 0.9; letter-spacing: 0.04em; }
+  .st .where { font-size: clamp(17px, 1.6vw, 24px); color: var(--ink); }
+  .go { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+  .big { min-height: 96px; border-radius: 4px; border: 1px solid var(--ink); background: var(--ink); color: var(--stage); font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 3.4vw, 44px); padding: 12px 24px; }
+  .big.second { background: transparent; color: var(--ink); }
+  .big:hover { opacity: 0.9; }
+  .small { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; }
+  .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--ink); font-size: 17px; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; }
+  .gate { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .gate input { font: inherit; font-size: 17px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--dim); background: var(--stage); color: var(--ink); width: 220px; }
+  .gate button { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--stage); font-weight: 600; }
+  .say { color: var(--ink); font-size: 17px; }
+  .say:empty { display: none; }
+  :focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; border-radius: 8px; }
+  @media (max-width: 560px) { .go { grid-template-columns: 1fr; } }
+
+  /* The player: one slide, the whole screen */
+  #player { position: fixed; inset: 0; background: var(--stage); overflow: hidden; }
+  #player.idle { cursor: none; }
+  .s { position: absolute; inset: 0; padding: 6vh 6vw; display: grid; }
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  .s h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(40px, 7vw, 124px); line-height: 1; text-wrap: balance; }
+  .s .line { font-size: clamp(20px, 2.5vw, 44px); line-height: 1.35; color: var(--ink); white-space: pre-line; max-width: 34ch; text-wrap: pretty; }
+  .s .open { display: inline-flex; align-items: center; justify-self: start; min-height: 56px; padding: 0 28px; border-radius: 4px; background: var(--ink); color: var(--stage); font-weight: 600; font-size: clamp(17px, 1.5vw, 24px); text-decoration: none; }
+  /* Words alone sit in the middle. */
+  .s.words { place-items: center; text-align: center; }
+  .s.words .t { display: grid; gap: 4vh; justify-items: center; max-width: 86vw; }
+  .s.words .open { justify-self: center; }
+  /* Words with one picture: words on the left, the picture on the right. */
+  .s.split { grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; }
+  .s.split .t { display: grid; gap: 4vh; }
+  .s.split h2 { font-size: clamp(36px, 5.4vw, 96px); }
+  .s.split .pic { display: grid; place-items: center; height: 100%; min-height: 0; }
+  .s.split .pic img { max-height: 84vh; max-width: 100%; object-fit: contain; }
+  .s.split .pic img.flat { background: #fff; padding: 3vh; width: min(100%, 70vh); }
+  /* More than one picture: the pictures are the slide, one at a time, the title small above them. */
+  .s.reel { grid-template-rows: auto 1fr auto; gap: 2.5vh; justify-items: center; padding: 4vh 4vw; }
+  .s.reel h2 { font-size: clamp(26px, 3.2vw, 56px); }
+  .s.reel .frame { position: relative; width: 100%; min-height: 0; }
+  .s.reel .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.8s; }
+  .s.reel .frame img.out { opacity: 0; }
+  .s.reel .cap { font-size: clamp(17px, 1.7vw, 30px); color: var(--ink); min-height: 1.45em; text-align: center; }
+  /* The opening: the name over the redwoods. */
+  .s.title { place-items: center; text-align: center; background: linear-gradient(rgba(15,13,12,0.62), rgba(15,13,12,0.82)), var(--pic) center / cover; }
+  .s.title .t { display: grid; gap: 3vh; justify-items: center; }
+  .s.title h2 { font-size: clamp(64px, 16vw, 300px); letter-spacing: 0.04em; line-height: 0.9; text-transform: uppercase; }
+  .s.title .line { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 3.6vw, 64px); max-width: none; }
+  /* People: faces and names, ten to a screen. */
+  .s.people { grid-template-rows: auto 1fr; gap: 3vh; }
+  .s.people .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 3vw; }
+  .s.people h2 { font-size: clamp(36px, 4.6vw, 84px); }
+  .faces { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; gap: 3vh 2vw; align-content: center; min-height: 0; }
+  .face { display: grid; gap: 1.2vh; justify-items: center; align-content: center; text-align: center; }
+  .face img { width: min(14vw, 22vh); aspect-ratio: 4 / 5; object-fit: cover; }
+  .face b { font-family: var(--serif); font-weight: 600; font-size: clamp(20px, 2.2vw, 40px); line-height: 1.15; }
+  .face span { font-size: clamp(13px, 1.15vw, 20px); color: var(--dim); }
+  /* A screen where nobody has a picture yet reads as credits: the names, two columns. */
+  .credits { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 1.5vh 6vw; align-content: center; }
+  .credits p { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 4.4vw, 76px); line-height: 1.15; }
+  .credits span { font-family: var(--sans); font-weight: 400; font-size: clamp(15px, 1.4vw, 24px); color: var(--dim); margin-left: 0.6em; }
+  @media (max-width: 760px) {
+    .s.split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .s.split .pic img { max-height: 50vh; }
+    .faces { grid-template-columns: repeat(2, 1fr); }
+    .face img { width: min(30vw, 15vh); }
+    .credits { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; }
+  }
+
+  /* The controls under the slide. They fade when the pointer rests. */
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgba(15,13,12,0.9)); transition: opacity 0.4s; }
+  #player.idle #bar { opacity: 0; pointer-events: none; }
+  #bar button, #bar span { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; font-size: 15px; font-weight: 500; }
+  #bar button { border: 0; background: var(--stage); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  #bar span { color: var(--ink); }
+  #notes { position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2; max-height: 46vh; overflow: auto; padding: 16px 6vw; background: rgba(15,13,12,0.96); border-top: 1px solid var(--rule); color: var(--ink); font-size: 20px; line-height: 1.5; white-space: pre-line; }
+
+  /* The editor */
+  body.paper { background: var(--page); color: var(--pink); font-size: 15px; }
+  #edit { max-width: 920px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 24px; }
+  #edit :focus-visible { outline-color: var(--accent); }
+  .ebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 12px 0; border-bottom: 1px solid var(--strong); }
+  .ebar h1 { font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .ebar div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #saved { font-size: 15px; color: var(--pink2); }
+  #saved.err { color: var(--late); }
+  .eb { font-size: 15px; font-weight: 500; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); white-space: nowrap; }
+  .eb:hover { border-color: var(--accent); }
+  .eb.solid { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .eb.warn { color: var(--late); }
+  .eb:disabled { color: var(--muted); cursor: default; border-color: var(--soft); }
+  #edit h2 { font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .sec { display: grid; gap: 16px; }
+  .sechead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .cardx { background: var(--card); border: 1px solid var(--strong); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+  .chead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .chead b { font-size: 17px; font-weight: 600; margin-right: auto; }
+  .cardx label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--pink2); }
+  .cardx input, .cardx textarea, .cardx select { font: inherit; font-size: 16px; color: var(--pink); background: var(--card); border: 1px solid var(--strong); border-radius: 8px; padding: 8px 12px; min-height: 36px; width: 100%; }
+  .cardx textarea { resize: vertical; line-height: 1.45; }
+  .cardx select { width: auto; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pics { display: grid; gap: 8px; padding: 12px; background: var(--sunk); border-radius: 12px; }
+  .pics > p { font-size: 13px; font-weight: 500; color: var(--pink2); }
+  .prow { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; }
+  .prow .th { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--card); border: 1px dashed var(--muted); display: grid; place-items: center; font-size: 13px; color: var(--muted); padding: 0; }
+  .prow .th img { width: 100%; height: 100%; object-fit: cover; }
+  .prow .fields { display: grid; gap: 4px; }
+  .prow .acts { display: flex; gap: 4px; }
+  .prow .eb { padding: 0 12px; }
+  .padd { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 640px) { #edit { padding: 16px 16px 64px; } .two { grid-template-columns: 1fr; } .prow { grid-template-columns: 56px 1fr; } .prow .acts { grid-column: 1 / -1; } }
+  @media (prefers-reduced-motion: reduce) { .s { animation: none; } .s.reel .frame img, #bar { transition: none; } }
+</style>
+</head>
+<body>
+
+<main id="start">
+  <div class="st">
+    <p class="label" id="stLabel"></p>
+    <h1>ABOUNA</h1>
+    <p class="where" id="stWhere"></p>
+    <div class="go">
+      <button type="button" class="big" id="goPre">Pre-show</button>
+      <button type="button" class="big second" id="goPost">Post-show</button>
+    </div>
+    <div class="small">
+      <button type="button" class="lnk" id="goEdit">Edit the slides</button>
+      <a class="lnk" href="/">watchabouna.com</a>
+    </div>
+    <form class="gate" id="gate" hidden>
+      <input type="password" name="k" aria-label="Password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Open</button>
+    </form>
+    <p class="say" id="say" role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<div id="player" hidden>
+  <div id="slide"></div>
+  <div id="notes" hidden></div>
+  <div id="bar">
+    <button type="button" data-p="exit">Exit</button>
+    <button type="button" data-p="back">Back</button>
+    <span id="count"></span>
+    <button type="button" data-p="next">Next</button>
+    <button type="button" data-p="notes" id="notesBtn" hidden>Notes</button>
+    <button type="button" data-p="full">Full screen</button>
+  </div>
+</div>
+
+<main id="edit" hidden>
+  <div class="ebar">
+    <h1>Pre-show and post-show</h1>
+    <div><span id="saved" role="status" aria-live="polite"></span><button type="button" class="eb solid" data-act="done">Back to the start</button></div>
+  </div>
+  <div id="secs"></div>
+  <input type="file" id="pick" accept="image/*" multiple hidden>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PARTS = { pre: 'Pre-show', post: 'Post-show' };
+  const KINDS = { slide: 'Words and pictures', people: 'People', title: 'Opening' };
+  const REEL_MS = 7000;
+  let DECK = { slides: [], at: '' }, SHOW = null, KEY = '';
+  try { KEY = sessionStorage.getItem('abouna-host') || ''; } catch (e) {}
+
+  async function load() {
+    let r = await fetch('/api/preshow', { headers: KEY ? { 'x-abouna-key': KEY } : {} });
+    if (r.status === 401) { KEY = ''; try { sessionStorage.removeItem('abouna-host'); } catch (e) {} r = await fetch('/api/preshow'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The slides did not load.');
+    DECK = { slides: j.slides || [], at: j.at || '' };
+    SHOW = j.show || null;
+  }
+  const of = (part) => DECK.slides.filter((s) => s.part === part);
+
+  /* ---------- the start ---------- */
+  function start() {
+    stopReel();
+    document.body.classList.remove('paper');
+    $('player').hidden = true; $('edit').hidden = true; $('start').hidden = false;
+    $('stLabel').textContent = SHOW ? (SHOW.tonight ? 'Tonight' : 'Next screening') : '';
+    $('stWhere').textContent = SHOW ? [SHOW.city, SHOW.when].filter(Boolean).join(' · ') : '';
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  }
+
+  /* ---------- the player ---------- */
+  let P = { part: 'pre', i: 0, page: 0 }, reel = null, idle = null;
+  const perPage = () => (innerWidth >= 760 ? 10 : 6);
+  const pagesOf = (s) => (s.kind === 'people' ? Math.max(1, Math.ceil(s.pics.length / perPage())) : 1);
+  const initials = (n) => String(n || '').trim().split(/\s+/).map((w) => w[0] || '').slice(0, 2).join('').toUpperCase();
+  const linkWord = (u) => (/vimeo\.com/i.test(u) ? 'Open Vimeo' : /youtu/i.test(u) ? 'Open YouTube' : 'Open the link');
+
+  function slideHtml(s, page) {
+    const pics = s.pics.filter((p) => p.src);
+    const link = s.link ? '<a class="open" href="' + esc(s.link) + '" target="_blank" rel="noopener">' + linkWord(s.link) + '</a>' : '';
+    const title = s.title ? '<h2>' + esc(s.title) + '</h2>' : '';
+    const line = s.line ? '<p class="line">' + esc(s.line) + '</p>' : '';
+    if (s.kind === 'title') {
+      const where = SHOW && s.part === 'pre' ? '<p class="label">' + esc([SHOW.city, SHOW.when].filter(Boolean).join(' · ')) + '</p>' : '';
+      return '<section class="s title" style="--pic:url(&quot;' + esc(pics[0] ? pics[0].src : '/redwoods.jpg') + '&quot;)"><div class="t">' + where + title + line + '</div></section>';
+    }
+    if (s.kind === 'people') {
+      const n = perPage(), list = s.pics.slice(page * n, page * n + n);
+      const hd = '<section class="s people"><div class="hd">' + title + (s.line ? '<p class="label">' + esc(s.line) + '</p>' : '') + '</div>';
+      if (!list.some((p) => p.src)) return hd + '<div class="credits">' + list.map((p) => '<p>' + esc(p.name) + (p.sub ? '<span>' + esc(p.sub) + '</span>' : '') + '</p>').join('') + '</div></section>';
+      return hd + '<div class="faces">'
+        + list.map((p) => '<div class="face">' + (p.src ? '<img src="' + esc(p.src) + '" alt="">' : '') + '<b>' + esc(p.name) + '</b>' + (p.sub ? '<span>' + esc(p.sub) + '</span>' : '') + '</div>').join('')
+        + '</div></section>';
+    }
+    if (pics.length > 1) return '<section class="s reel">' + title + '<div class="frame"><img id="ra" src="' + esc(pics[0].src) + '" alt=""><img id="rb" class="out" alt=""></div><p class="cap" id="rcap">' + esc(pics[0].name) + '</p></section>';
+    if (pics.length === 1) return '<section class="s split"><div class="t">' + title + line + link + '</div><div class="pic"><img' + (/\.svg($|\?)/i.test(pics[0].src) ? ' class="flat"' : '') + ' src="' + esc(pics[0].src) + '" alt="' + esc(pics[0].name) + '"></div></section>';
+    return '<section class="s words"><div class="t">' + title + line + link + '</div></section>';
+  }
+
+  function stopReel() { if (reel) { clearInterval(reel); reel = null; } }
+  function startReel(s) {
+    const pics = s.pics.filter((p) => p.src);
+    if (s.kind !== 'slide' || pics.length < 2) return;
+    let n = 0, front = 'ra';
+    reel = setInterval(() => {
+      n = (n + 1) % pics.length;
+      const next = $(front === 'ra' ? 'rb' : 'ra'), was = $(front);
+      if (!next || !was) return stopReel();
+      next.onload = () => { next.classList.remove('out'); was.classList.add('out'); $('rcap').textContent = pics[n].name; };
+      next.src = pics[n].src;
+      front = next.id;
+    }, REEL_MS);
+  }
+
+  function draw() {
+    stopReel();
+    const list = of(P.part);
+    if (!list.length) return start();
+    P.i = Math.max(0, Math.min(P.i, list.length - 1));
+    const s = list[P.i];
+    P.page = Math.max(0, Math.min(P.page, pagesOf(s) - 1));
+    $('slide').innerHTML = slideHtml(s, P.page);
+    $('count').textContent = PARTS[P.part] + ', ' + (P.i + 1) + ' of ' + list.length;
+    $('notes').textContent = s.notes || '';
+    $('notesBtn').hidden = !KEY;
+    if (!s.notes) $('notes').hidden = true;
+    startReel(s);
+    const after = list[P.i + 1];
+    if (after) after.pics.slice(0, s.kind === 'people' ? 10 : 2).forEach((p) => { if (p.src) new Image().src = p.src; });
+    history.replaceState(null, '', '#' + P.part + '/' + (P.i + 1));
+  }
+  function play(part, i) {
+    P = { part, i: i || 0, page: 0 };
+    document.body.classList.remove('paper');
+    $('start').hidden = true; $('edit').hidden = true; $('player').hidden = false; $('notes').hidden = true;
+    draw(); wake();
+  }
+  function next() {
+    const list = of(P.part), s = list[P.i];
+    if (s && P.page < pagesOf(s) - 1) { P.page++; return draw(); }
+    if (P.i >= list.length - 1) { start(); (P.part === 'pre' ? $('goPost') : $('goPre')).focus(); return; }
+    P.i++; P.page = 0; draw();
+  }
+  function back() {
+    if (P.page > 0) { P.page--; return draw(); }
+    if (P.i === 0) return;
+    P.i--; P.page = pagesOf(of(P.part)[P.i]) - 1; draw();
+  }
+  function full() {
+    const d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
+  }
+  function toggleNotes() { if (KEY && $('notes').textContent) $('notes').hidden = !$('notes').hidden; }
+  function wake() {
+    $('player').classList.remove('idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => $('player').classList.add('idle'), 2500);
+  }
+
+  $('player').addEventListener('mousemove', wake);
+  $('player').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-p]');
+    if (b) { ({ exit: start, back, next, notes: toggleNotes, full })[b.dataset.p](); return wake(); }
+    if (e.target.closest('a, #notes')) return;
+    if (e.clientX < innerWidth * 0.25) back(); else next();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ($('player').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); back(); }
+    else if (k === 'Escape') start();
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else if (k === 'f' || k === 'F') full();
+  });
+  addEventListener('resize', () => { if (!$('player').hidden) draw(); });
+
+  $('goPre').addEventListener('click', () => { full(); play('pre', 0); });
+  $('goPost').addEventListener('click', () => { full(); play('post', 0); });
+
+  /* ---------- the editor ---------- */
+  let saveTimer = null, saving = false, dirty = false, stuck = false, failed = false, target = null;
+  const saved = (t, err) => { $('saved').textContent = t; $('saved').className = err ? 'err' : ''; };
+  const newId = () => 's-' + Math.random().toString(36).slice(2, 10);
+
+  function card(s) {
+    const i = DECK.slides.indexOf(s), list = of(s.part), at = list.indexOf(s);
+    const people = s.kind === 'people';
+    const rows = s.pics.map((p, j) => '<div class="prow"><button type="button" class="th" data-act="pic" data-i="' + i + '" data-j="' + j + '" title="' + (p.src ? 'Change the picture' : 'Add a picture') + '">' + (p.src ? '<img src="' + esc(p.src) + '" alt="">' : 'Add') + '</button>'
+      + '<div class="fields"><input data-i="' + i + '" data-j="' + j + '" data-f="name" value="' + esc(p.name) + '" aria-label="' + (people ? 'Name' : 'Caption') + '" placeholder="' + (people ? 'Name' : 'Caption') + '">'
+      + (people ? '<input data-i="' + i + '" data-j="' + j + '" data-f="sub" value="' + esc(p.sub) + '" aria-label="Under the name" placeholder="Under the name">' : '') + '</div>'
+      + '<div class="acts"><button type="button" class="eb" data-act="pup" data-i="' + i + '" data-j="' + j + '"' + (j ? '' : ' disabled') + '>Up</button><button type="button" class="eb" data-act="pdown" data-i="' + i + '" data-j="' + j + '"' + (j < s.pics.length - 1 ? '' : ' disabled') + '>Down</button><button type="button" class="eb warn" data-act="pdel" data-i="' + i + '" data-j="' + j + '">Remove</button></div></div>').join('');
+    return '<div class="cardx" id="c-' + esc(s.id) + '"><div class="chead"><b>' + (at + 1) + '. ' + esc(s.title || 'No title') + '</b>'
+      + '<select data-i="' + i + '" data-f="kind" aria-label="Kind of slide">' + Object.keys(KINDS).map((k) => '<option value="' + k + '"' + (k === s.kind ? ' selected' : '') + '>' + KINDS[k] + '</option>').join('') + '</select>'
+      + '<button type="button" class="eb" data-act="play" data-i="' + i + '">Show it</button>'
+      + '<button type="button" class="eb" data-act="up" data-i="' + i + '"' + (at ? '' : ' disabled') + '>Up</button>'
+      + '<button type="button" class="eb" data-act="down" data-i="' + i + '"' + (at < list.length - 1 ? '' : ' disabled') + '>Down</button>'
+      + '<button type="button" class="eb" data-act="move" data-i="' + i + '">To ' + PARTS[s.part === 'pre' ? 'post' : 'pre'].toLowerCase() + '</button>'
+      + '<button type="button" class="eb warn" data-act="del" data-i="' + i + '">Remove</button></div>'
+      + '<div class="two"><label>Title, on the screen<input data-i="' + i + '" data-f="title" value="' + esc(s.title) + '"></label>'
+      + '<label>Under the title, on the screen<textarea rows="1" data-i="' + i + '" data-f="line">' + esc(s.line) + '</textarea></label></div>'
+      + (s.kind === 'slide' ? '<label>Link, a button on the slide<input data-i="' + i + '" data-f="link" value="' + esc(s.link) + '" placeholder="https://vimeo.com/..." inputmode="url"></label>' : '')
+      + '<label>Notes, only you see these<textarea rows="' + Math.max(2, Math.min(10, Math.ceil((s.notes || '').length / 110))) + '" data-i="' + i + '" data-f="notes">' + esc(s.notes) + '</textarea></label>'
+      + '<div class="pics"><p>' + (people ? 'People, ten to a screen' : s.kind === 'title' ? 'Picture behind the words. The redwoods when there is none.' : 'Pictures. One sits beside the words; more than one play in turn.') + '</p>' + rows
+      + '<div class="padd"><button type="button" class="eb" data-act="addpics" data-i="' + i + '">Add pictures</button>' + (people ? '<button type="button" class="eb" data-act="addname" data-i="' + i + '">Add a name</button>' : '') + '</div></div></div>';
+  }
+  function drawEdit() {
+    $('secs').innerHTML = Object.keys(PARTS).map((part) => '<section class="sec" style="margin-bottom:32px"><div class="sechead"><h2>' + PARTS[part] + '</h2><button type="button" class="eb" data-act="playpart" data-part="' + part + '">Start the ' + PARTS[part].toLowerCase() + '</button></div>'
+      + of(part).map(card).join('') + '<div><button type="button" class="eb" data-act="add" data-part="' + part + '">Add a slide</button></div></section>').join('');
+  }
+  function edit() {
+    stopReel();
+    if (document.fullscreenElement) document.exitFullscreen();
+    document.body.classList.add('paper');
+    $('start').hidden = true; $('player').hidden = true; $('edit').hidden = false;
+    history.replaceState(null, '', '#edit');
+    drawEdit();
+  }
+
+  function touch() { dirty = true; if (stuck) return; saved('Saving'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 900); }
+  async function save() {
+    if (saving || stuck) return;
+    saving = true; dirty = false;
+    try {
+      const r = await fetch('/api/preshow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, slides: DECK.slides, base: DECK.at }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409 || r.status === 401) { stuck = true; saved(j.error || 'Not saved.', true); return; }
+      if (!r.ok) throw new Error(j.error || 'not saved');
+      DECK.at = j.at; failed = false;
+      saved(dirty ? 'Saving' : 'Saved');
+    } catch (e) {
+      dirty = true; failed = true;
+      saved('Not saved yet. Trying again.', true);
+    } finally {
+      saving = false;
+      if (dirty && !stuck) { clearTimeout(saveTimer); saveTimer = setTimeout(save, failed ? 5000 : 900); }
+    }
+  }
+  addEventListener('beforeunload', (e) => { if (dirty || saving) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('edit').addEventListener('input', (e) => {
+    const el = e.target, f = el.dataset.f;
+    if (!f) return;
+    const s = DECK.slides[Number(el.dataset.i)];
+    if (!s) return;
+    if (el.dataset.j !== undefined) s.pics[Number(el.dataset.j)][f] = el.value;
+    else s[f] = el.value;
+    if (f === 'title') { const b = el.closest('.cardx').querySelector('.chead b'); b.textContent = (of(s.part).indexOf(s) + 1) + '. ' + (s.title || 'No title'); }
+    touch();
+    if (f === 'kind') drawEdit();
+  });
+
+  const swap = (a, i, j) => { const t = a[i]; a[i] = a[j]; a[j] = t; };
+  $('edit').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const act = b.dataset.act, i = Number(b.dataset.i), j = Number(b.dataset.j), s = DECK.slides[i];
+    if (act === 'done') return start();
+    if (act === 'playpart') return play(b.dataset.part, 0);
+    if (act === 'play') return play(s.part, of(s.part).indexOf(s));
+    if (act === 'addpics') { target = { id: s.id, j: -1 }; return $('pick').click(); }
+    if (act === 'pic') { target = { id: s.id, j }; $('pick').multiple = false; $('pick').click(); $('pick').multiple = true; return; }
+    if (act === 'add') {
+      const n = { id: newId(), part: b.dataset.part, kind: 'slide', title: '', line: '', notes: '', link: '', pics: [] };
+      const last = DECK.slides.map((x) => x.part).lastIndexOf(b.dataset.part);
+      DECK.slides.splice(last < 0 ? DECK.slides.length : last + 1, 0, n);
+      touch(); drawEdit();
+      const c = $('c-' + n.id); c.scrollIntoView({ block: 'center' }); c.querySelector('input[data-f=title]').focus();
+      return;
+    }
+    if (act === 'del' || act === 'pdel') {
+      // The first press asks, the second removes.
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Remove it?'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Remove'; } }, 4000); return; }
+      if (act === 'del') DECK.slides.splice(i, 1); else s.pics.splice(j, 1);
+    }
+    else if (act === 'up' || act === 'down') {
+      const list = of(s.part), at = list.indexOf(s), other = list[at + (act === 'up' ? -1 : 1)];
+      if (!other) return;
+      swap(DECK.slides, i, DECK.slides.indexOf(other));
+    }
+    else if (act === 'move') { s.part = s.part === 'pre' ? 'post' : 'pre'; DECK.slides.splice(i, 1); DECK.slides.push(s); }
+    else if (act === 'pup') swap(s.pics, j, j - 1);
+    else if (act === 'pdown') swap(s.pics, j, j + 1);
+    else if (act === 'addname') s.pics.push({ src: '', name: '', sub: '' });
+    else return;
+    touch(); drawEdit();
+    if (act === 'addname') { const c = $('c-' + s.id).querySelectorAll('input[data-f=name]'); c[c.length - 1].focus(); }
+    if (act === 'move') $('c-' + s.id).scrollIntoView({ block: 'center' });
+  });
+
+  // A picture is made 1600px at most and a JPEG in the browser, then goes straight to the bucket by a signed link.
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error(file.name + ' is not a picture this browser can read.')); im.src = url; });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Could not read ' + file.name))), 'image/jpeg', 0.86));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $('pick').addEventListener('change', async () => {
+    const files = Array.from($('pick').files || []).slice(0, 20), t = target;
+    $('pick').value = '';
+    if (!files.length || !t) return;
+    saved('Adding ' + (files.length === 1 ? 'the picture' : files.length + ' pictures'));
+    try {
+      const blobs = [];
+      for (const f of files) blobs.push(await shrink(f));
+      const r = await fetch('/api/preshow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, sign: blobs.map(() => ({ type: 'image/jpeg' })) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'The pictures did not go up.');
+      for (let n = 0; n < blobs.length; n++) {
+        const put = await fetch(j.puts[n].put, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: blobs[n] });
+        if (!put.ok) throw new Error('A picture did not go up.');
+      }
+      const s = DECK.slides.find((x) => x.id === t.id);
+      if (!s) return;
+      if (t.j >= 0 && s.pics[t.j]) s.pics[t.j].src = j.puts[0].url;
+      else j.puts.forEach((p) => s.pics.push({ src: p.url, name: '', sub: '' }));
+      touch(); drawEdit();
+    } catch (e) { saved(e.message, true); }
+  });
+
+  /* ---------- the password ---------- */
+  $('goEdit').addEventListener('click', () => { if (KEY) return edit(); $('gate').hidden = false; $('gate').k.focus(); });
+  $('gate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const k = e.target.k.value.trim();
+    if (!k) return;
+    $('say').textContent = 'Opening.';
+    const r = await fetch('/api/preshow', { headers: { 'x-abouna-key': k } }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) { $('say').textContent = j.error || 'That did not work. Try again.'; return; }
+    KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}
+    DECK = { slides: j.slides || [], at: j.at || '' };
+    $('say').textContent = ''; $('gate').hidden = true; e.target.reset();
+    edit();
+  });
+
+  /* ---------- go ---------- */
+  // The address says where he is: #pre/6 is the sixth slide of the pre-show, #edit the editor.
+  function route() {
+    const m = location.hash.match(/^#(pre|post)\/(\d+)$/);
+    if (m) play(m[1], Number(m[2]) - 1);
+    else if (location.hash === '#edit' && KEY) edit();
+    else start();
+  }
+  addEventListener('hashchange', route);
+  load().then(route).catch((e) => { start(); $('say').textContent = e.message; });
+})();
+</script>
+</body>
+</html>

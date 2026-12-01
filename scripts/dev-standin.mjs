@@ -13,9 +13,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KEY = 'standin';
 process.env.SUPABASE_URL = 'http://127.0.0.1:8772';
 process.env.SUPABASE_SERVICE_ROLE_KEY = KEY;
+process.env.ABOUNA_ADMIN_PASSWORD = 'tiki-test'; // the password scripts/check-preshow.mjs types
 
 const rows = new Map();     // key -> { key, data, updated_at }
 const buckets = new Map();  // id -> { public, objects: Map(path -> { type, bytes }) }
+// The public bucket Slate's press kit pictures sit in; /preshow adds its pictures there under preshow/.
+buckets.set('abouna-kit', { id: 'abouna-kit', public: true, file_size_limit: 52428800, allowed_mime_types: ['image/jpeg', 'image/png', 'image/webp'], objects: new Map() });
 if (process.env.CARD) rows.set('abouna-card', { key: 'abouna-card', data: JSON.parse(process.env.CARD) });
 
 const read = async (req) => { const parts = []; for await (const c of req) parts.push(c); return Buffer.concat(parts); };
@@ -79,7 +82,11 @@ createServer(async (req, res) => {
     return json(200, bucket ? [...bucket.objects.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ name: k.slice(prefix.length) })) : []);
   }
   m = p.match(/^\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
-  if (m) return json(400, { message: 'Bucket not found' }); // nothing here is public
+  if (m) {
+    const o = buckets.get(m[1]) && buckets.get(m[1]).public && buckets.get(m[1]).objects.get(m[2]);
+    if (!o) return json(400, { message: 'Bucket not found' }); // abouna-drop is private
+    res.setHeader('content-type', o.type); return res.end(o.bytes);
+  }
   m = p.match(/^\/storage\/v1\/object\/([^/]+)\/(.+)$/);
   if (m && req.method === 'GET') {
     const o = authed && buckets.get(m[1]) && buckets.get(m[1]).objects.get(m[2]);
@@ -97,6 +104,7 @@ createServer(async (req, res) => {
 }).listen(8772, () => console.log('stand-in database up 8772'));
 
 const { default: drop } = await import(ROOT + '/api/drop.js');
+const { default: preshow } = await import(ROOT + '/api/preshow.js');
 const types = { '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon', '.m4v': 'video/mp4' };
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -105,8 +113,14 @@ createServer(async (req, res) => {
     const shim = { status(c) { res.statusCode = c; return shim; }, setHeader(k, v) { res.setHeader(k, v); return shim; }, end(b) { res.end(b); return shim; } };
     return drop({ method: req.method, query: Object.fromEntries(url.searchParams), body: raw, headers: req.headers }, shim);
   }
+  if (url.pathname === '/api/preshow') {
+    const raw = (await read(req)).toString();
+    const shim = { status(c) { res.statusCode = c; return shim; }, setHeader(k, v) { res.setHeader(k, v); return shim; }, end(b) { res.end(b); return shim; } };
+    return preshow({ method: req.method, query: Object.fromEntries(url.searchParams), body: raw, headers: req.headers }, shim);
+  }
   let p = url.pathname;
   if (p === '/drop') p = '/drop.html';
+  if (p === '/preshow') p = '/preshow.html';
   if (p === '/') p = '/index.html';
   const f = join(ROOT, p);
   if (!existsSync(f) || p.includes('..')) { res.statusCode = 404; return res.end('no'); }

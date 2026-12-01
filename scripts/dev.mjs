@@ -15,7 +15,8 @@ const { default: press } = await import(ROOT + '/api/press.js');
 const { default: request } = await import(ROOT + '/api/request.js');
 const { default: rsvpPage } = await import(ROOT + '/api/rsvp-page.js');
 const { default: drop } = await import(ROOT + '/api/drop.js');
-const API = { '/api/rsvp': rsvp, '/api/press': press, '/api/request': request, '/rsvp': rsvpPage, '/api/drop': drop };
+const { default: preshow } = await import(ROOT + '/api/preshow.js');
+const API = { '/api/rsvp': rsvp, '/api/press': press, '/api/request': request, '/rsvp': rsvpPage, '/api/drop': drop, '/api/preshow': preshow };
 
 const types = { '.webp': 'image/webp', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon' };
 
@@ -42,6 +43,7 @@ createServer(async (req, res) => {
   if (p === '/host') p = '/host.html';
   if (p === '/request') p = '/request.html';
   if (p === '/drop') p = '/drop.html';
+  if (p === '/preshow') p = '/preshow.html';
   if (p === '/press') p = '/index.html';
   if (p === '/') p = '/index.html';
   const f = join(ROOT, p);
