@@ -23,12 +23,12 @@ const kit = (await r.json()).kit;
 
 const local = (u) => String(u || '').replace(/^https:\/\/www\.watchabouna\.com\//, '/');
 const people = (role) => kit.cast.filter((p) => p.role === role).map((p) => ({ src: local(p.pic), name: p.name.replace(/\s+/g, ' '), sub: '' }));
-const part = (p, extra = {}) => ({ id: p.id, part: p.when === 'After' ? 'post' : 'pre', kind: 'slide', title: p.t, line: '', notes: p.words, link: '', pics: [], ...extra });
+const part = (p, extra = {}) => ({ id: p.id, part: p.when === 'After' ? 'post' : 'pre', kind: 'slide', title: p.screen || p.t, line: '', notes: p.words || '', link: '', pics: [], ...extra });
 const by = (id) => show.find((p) => p.id === id);
 
 const pre = [
   { id: 'open', part: 'pre', kind: 'title', title: 'Abouna', line: 'Episode Two', notes: '', link: '', pics: [] },
-  ...['doors', 'quiz', 'survey', 'church', 'heather'].map((id) => part(by(id))),
+  ...['doors', 'q-eat', 'q-place', 'church', 'q-god', 'q-retreat', 'quiz', 'survey', 'heather'].map((id) => part(by(id))),
   { id: 'thanks-cast', part: 'pre', kind: 'people', title: 'Thank you', line: 'Cast', notes: '', link: '', pics: people('Cast') },
   { id: 'thanks-crew', part: 'pre', kind: 'people', title: 'Thank you', line: 'Crew', notes: '', link: '', pics: people('Crew') },
   { id: 'bts', part: 'pre', kind: 'slide', title: 'Behind the scenes', line: '', notes: '', link: '', pics: kit.bts.map((b) => ({ src: local(b.w || b.f), name: b.cap || '', sub: '' })) },

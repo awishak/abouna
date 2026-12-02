@@ -233,8 +233,10 @@
   function slideHtml(s, page) {
     const pics = s.pics.filter((p) => p.src);
     const link = s.link ? '<a class="open" href="' + esc(s.link) + '" target="_blank" rel="noopener">' + linkWord(s.link) + '</a>' : '';
-    const title = s.title ? '<h2>' + esc(s.title) + '</h2>' : '';
-    const line = s.line ? '<p class="line">' + esc(s.line) + '</p>' : '';
+    // {city} is the screening's area, kept on one line with a suffix such as -y.
+    const city = (t) => esc(t).replace(/\{city\}(-[a-z]+)?/gi, (m, suf) => '<span style="white-space:nowrap">' + esc(SHOW && SHOW.area ? SHOW.area : 'this city') + (suf || '') + '</span>');
+    const title = s.title ? '<h2>' + city(s.title) + '</h2>' : '';
+    const line = s.line ? '<p class="line">' + city(s.line) + '</p>' : '';
     if (s.kind === 'title') {
       const where = SHOW && s.part === 'pre' ? '<p class="label">' + esc([SHOW.city, SHOW.when].filter(Boolean).join(' · ')) + '</p>' : '';
       return '<section class="s title" style="--pic:url(&quot;' + esc(pics[0] ? pics[0].src : '/redwoods.jpg') + '&quot;)"><div class="t">' + where + title + line + '</div></section>';

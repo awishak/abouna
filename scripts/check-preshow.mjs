@@ -123,7 +123,7 @@ for (const [w, h, t] of [[1280, 720, 'laptop'], [390, 844, 'phone']]) {
   await page.waitForSelector('#slide .split img');
   await page.waitForFunction(() => { const i = document.querySelector('#slide .split img'); return i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => fail(t, 'the uploaded picture did not load on the slide'));
   await page.screenshot({ path: join(outdir, 'added-slide-' + t + '.png') });
-  await page.goto(base + '/preshow#pre/6');
+  await page.goto(base + '/preshow#pre/10');
   await page.waitForSelector('#player:not([hidden])');
   await page.click('#notesBtn');
   if (!/thank my wife/.test(await page.locator('#notes').textContent())) fail(t, 'his notes did not open on the Heather slide');

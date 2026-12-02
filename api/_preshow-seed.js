@@ -22,6 +22,56 @@ export const SEED = [
   "pics": []
  },
  {
+  "id": "q-eat",
+  "part": "pre",
+  "kind": "slide",
+  "title": "What should I definitely eat here in this city for under 30 bucks?",
+  "line": "",
+  "notes": "",
+  "link": "",
+  "pics": []
+ },
+ {
+  "id": "q-place",
+  "part": "pre",
+  "kind": "slide",
+  "title": "What's the most {city}-y place for a visitor that they might not know about?",
+  "line": "",
+  "notes": "",
+  "link": "",
+  "pics": []
+ },
+ {
+  "id": "church",
+  "part": "pre",
+  "kind": "slide",
+  "title": "What's the congregation like here compared to other places?",
+  "line": "",
+  "notes": "I go around to different churches, and I want to hear what your church is like. How would you describe your church, in particular, of all the Coptic churches? What church do you go to, and how do you describe it? What do other people do for work? What is the church's relationship like with the diocese, if you want to talk about that? I want to know what you're doing.\n\nThis could be an anonymous thing on the screen, or I could just ask them. Try it out at the Santa Clara one. That's a little different, because I know Santa Clara.",
+  "link": "",
+  "pics": []
+ },
+ {
+  "id": "q-god",
+  "part": "pre",
+  "kind": "slide",
+  "title": "Where do you go that's not the church that you feel connected to God?",
+  "line": "",
+  "notes": "",
+  "link": "",
+  "pics": []
+ },
+ {
+  "id": "q-retreat",
+  "part": "pre",
+  "kind": "slide",
+  "title": "What was your favorite retreat and why?",
+  "line": "",
+  "notes": "",
+  "link": "",
+  "pics": []
+ },
+ {
   "id": "quiz",
   "part": "pre",
   "kind": "slide",
@@ -38,16 +88,6 @@ export const SEED = [
   "title": "The Coptic survey",
   "line": "",
   "notes": "A survey of this congregation. Real time, anonymous, the answers on the screen for the audience. Funny questions. I've always wanted to know more about the congregation, like what their favorite fast is. Pre-test it first. Build it over Thanksgiving. This could get dangerous with people writing bad stuff.",
-  "link": "",
-  "pics": []
- },
- {
-  "id": "church",
-  "part": "pre",
-  "kind": "slide",
-  "title": "How would you describe your church",
-  "line": "",
-  "notes": "I go around to different churches, and I want to hear what your church is like. How would you describe your church, in particular, of all the Coptic churches? What church do you go to, and how do you describe it? What do other people do for work? What is the church's relationship like with the diocese, if you want to talk about that? I want to know what you're doing.\n\nThis could be an anonymous thing on the screen, or I could just ask them. Try it out at the Santa Clara one. That's a little different, because I know Santa Clara.",
   "link": "",
   "pics": []
  },

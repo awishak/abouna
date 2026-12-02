@@ -4,7 +4,8 @@
 //
 // The deck is one row, 'abouna-preshow': { slides, at }. A slide is
 //   { id, part: 'pre' | 'post', kind: 'title' | 'slide' | 'people', title, line, notes, link, pics: [{ src, name, sub }] }
-// title and line are what the room sees; notes are his and never leave without the password. Before the first
+// {city} in a title or line is the screening's area on the screen (show.area: the screening's `area`, else the name in
+// brackets after its city, as in Natick, MA (Boston), else its city without the state). title and line are what the room sees; notes are his and never leave without the password. Before the first
 // save the deck is api/_preshow-seed.js, made from The Show on Slate.
 //
 // GET                              { slides, at, show }   the deck without notes; show is tonight's or the next screening
@@ -76,7 +77,7 @@ function clean(list) {
 const startOf = (s) => Date.parse(s.date + 'T12:00:00Z');
 function showNow(now) {
   const s = SCREENINGS.filter((x) => startOf(x) + DAY > now).sort((a, b) => startOf(a) - startOf(b))[0];
-  return s ? { city: s.city, when: s.when, venue: s.venue, tonight: now >= startOf(s) } : null;
+  return s ? { city: s.city, area: s.area || (s.city.match(/\(([^)]+)\)\s*$/) || [])[1] || s.city.replace(/,\s*[A-Z]{2}$/, ''), when: s.when, venue: s.venue, tonight: now >= startOf(s) } : null;
 }
 
 async function row() {
