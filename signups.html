@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* watchabouna.com/signups. Two views on one page. A host link (?s=<id>&k=<key>) shows one screening: seats and names.
      Andrew's password shows every screening with emails and the host link to hand out, and the screening requests.
@@ -109,16 +109,45 @@
   .msg.err { color: #c81e1e; }
   .fine { font-size: 13px; color: var(--muted); }
 
-  /* The host's view is read on a phone, so it starts one step up. */
-  .hostview { font-size: 17px; }
-  .hostview table { font-size: 17px; }
-  .hostview .head .sub { font-size: 17px; }
-  .hostview .fine { font-size: 15px; }
   @media (max-width: 640px) { .page { padding: 16px 16px 64px; gap: 16px; } .panel { padding: 16px; } }
+
+  /* The host's view, since 2026-12-02: the film site's look, not the dashboard's, because a priest or an organizer
+     opens it from the same site as /host. White ground, Cormorant Garamond for the city and the names, Outfit for the
+     rest, every word in the site's ink. The names are a guest list in columns, and a party says its seats beside the
+     name, so the page is not a column of 1s. */
+  .hostnav { display: none; }
+  body.host { background: #ffffff; color: #2a322c; font-size: 19px; line-height: 1.55; --ink: #2a322c; --rule: rgba(42,50,44,0.25); --serif: 'Cormorant Garamond', Georgia, serif; }
+  body.host .hostnav { display: flex; justify-content: center; align-items: center; gap: 8px 24px; min-height: 64px; }
+  body.host .hostnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
+  body.host .hostnav a.gold { color: #8f4a2e; }
+  body.host .bar { display: none; }
+  body.host .page { max-width: 1080px; padding: 40px 24px 96px; gap: 0; }
+  body.host #out { display: block !important; }
+  .hosthead { padding-bottom: 40px; border-bottom: 1px solid var(--rule); }
+  .hosthead h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(48px, 8vw, 84px); line-height: 0.98; margin-bottom: 16px; text-wrap: balance; }
+  .hosthead .sub { font-size: 21px; color: var(--ink); }
+  .hosthead .num { display: block; margin-top: 24px; font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1.15; color: var(--ink); }
+  .hosthead .num b { font-family: inherit; font-size: inherit; font-weight: inherit; }
+  .hosthead .tag { background: none; border: 1px solid var(--ink); color: var(--ink); font-family: var(--sans); font-size: 15px; min-height: 32px; margin-left: 16px; }
+  .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 32px; font-size: 17px; }
+  .sort span { margin-right: 8px; }
+  .sort button { font: inherit; font-size: 17px; font-weight: 500; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); background: #ffffff; color: var(--ink); cursor: pointer; }
+  .sort button[aria-pressed="true"] { background: #33503c; border-color: #33503c; color: #ffffff; }
+  .guests { list-style: none; margin: 0; padding: 16px 0 0; columns: 3; column-gap: 64px; }
+  .guests li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+  .guests b { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; }
+  .guests span { font-size: 17px; white-space: nowrap; }
+  body.host .empty { font-size: 19px; color: var(--ink); padding-top: 32px; }
+  body.host .fine { font-size: 17px; color: var(--ink); margin-top: 40px; }
+  body.host .msg { font-size: 19px; }
+  @media (max-width: 960px) { .guests { columns: 2; column-gap: 40px; } }
+  @media (max-width: 600px) { .guests { columns: 1; } body.host .page { padding: 24px 24px 64px; } .hosthead { padding-bottom: 32px; } .hosthead .num { font-size: 30px; } body.host .hostnav a { letter-spacing: 0.16em; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
+<script>if (/[?&]s=/.test(location.search) && /[?&]k=/.test(location.search)) document.body.classList.add('host');</script>
+<nav class="hostnav"><a href="/">Abouna</a><a class="gold" href="/#screenings">Screenings</a></nav>
 
 <main class="page" id="page">
   <div class="bar">
@@ -164,18 +193,48 @@
         + '<div class="num"><b>' + seats + '</b><span>' + plural(seats, 'seat', 'seats') + ' from ' + parties + ' ' + plural(parties, 'sign-up', 'sign-ups') + '</span></div></div>';
     }
 
+    // A name typed in all capitals or all lower case is shown in normal case on the host's list (Andrew, 2026-12-02).
+    // Only what is shown changes; the saved name and the admin view keep what the person typed.
+    const cap = (w) => w.toLowerCase().replace(/(^|[-'’.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    function tidy(name) {
+      const n = String(name || '');
+      if (n === n.toLowerCase()) return n.split(' ').map(cap).join(' ');
+      return n.split(' ').map((w) => w.length > 2 && /\p{L}/u.test(w) && w === w.toUpperCase() ? cap(w) : w).join(' ');
+    }
+
     // A host: one screening, names and seats, nothing else.
     async function host(id, k) {
       const r = await fetch('/api/rsvp?s=' + encodeURIComponent(id) + '&k=' + encodeURIComponent(k));
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'That link is not right.');
-      $('page').classList.add('hostview');
-      const party = j.people.some((p) => Number(p.count) > 1);
-      let h = '<section class="panel">' + head(j.screening, j.seats, j.people.length);
-      if (!j.people.length) h += '<p class="empty">No sign-ups yet. Share the Register button on watchabouna.com.</p>';
-      else h += '<div class="tw"><table><thead><tr><th>Name</th>' + (party ? '<th class="n">Seats</th>' : '') + '</tr></thead><tbody>' + j.people.map((p) => '<tr><td class="name">' + esc(p.name) + '</td>' + (party ? '<td class="n">' + esc(p.count) + '</td>' : '') + '</tr>').join('') + '</tbody></table></div>';
-      h += '<p class="fine">This page is for the host of this screening. It updates every time someone signs up.</p></section>';
+      const s = j.screening, n = j.people.length;
+      document.title = s.city + ' sign-ups | ABOUNA';
+      let h = '<header class="hosthead"><h1>' + esc(s.city) + '</h1><p class="sub">' + sub(s) + '</p>'
+        + '<p class="num"><b>' + j.seats + '</b> ' + plural(j.seats, 'seat', 'seats') + ' from ' + n + ' ' + plural(n, 'sign-up', 'sign-ups')
+        + (s.date < TODAY ? '<span class="tag">Past</span>' : !s.open ? '<span class="tag">Registration closed</span>' : '') + '</p></header>';
+      if (!n) h += '<p class="empty">No sign-ups yet. Share the Register button on watchabouna.com.</p>';
+      else h += '<div class="sort" role="group" aria-label="Sort the names"><span>Sort by</span>'
+        + [['time', 'Sign-up order'], ['first', 'First name'], ['last', 'Last name']].map(([key, label]) => '<button type="button" data-sort="' + key + '">' + label + '</button>').join('')
+        + '</div><ol class="guests" id="guests"></ol>';
+      h += '<p class="fine">This page is for the host of this screening. It updates every time someone signs up.</p>';
       out.innerHTML = h;
+      if (!n) return;
+      // The order of the list: as people signed up, or A to Z by first or last name. The pick is remembered on this device.
+      const people = j.people.map((p, i) => { const name = tidy(p.name).trim(); return { i, name, last: name.split(' ').pop(), count: Number(p.count) || 1, kid: !!p.kid }; });
+      // Beside a name: "Under 16" for a child (Andrew, 2026-12-02), and the seats when a sign-up is for more than one.
+      const mark = (p) => { const m = [p.kid ? 'Under 16' : '', p.count > 1 ? p.count + ' seats' : ''].filter(Boolean).join(', '); return m ? '<span>' + m + '</span>' : ''; };
+      const az = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+      const ORDER = { time: (a, b) => a.i - b.i, first: (a, b) => az(a.name, b.name) || a.i - b.i, last: (a, b) => az(a.last, b.last) || az(a.name, b.name) || a.i - b.i };
+      function draw(key) {
+        if (!ORDER[key]) key = 'time';
+        $('guests').innerHTML = people.slice().sort(ORDER[key]).map((p) => '<li><b>' + esc(p.name) + '</b>' + mark(p) + '</li>').join('');
+        out.querySelectorAll('[data-sort]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.sort === key ? 'true' : 'false'));
+        try { localStorage.setItem('abouna-host-sort', key); } catch (e) {}
+      }
+      out.querySelector('.sort').addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) draw(b.dataset.sort); });
+      let saved = 'time';
+      try { saved = localStorage.getItem('abouna-host-sort') || 'time'; } catch (e) {}
+      draw(saved);
     }
 
     // Andrew: everything, plus the link to hand each host. Upcoming screenings first, soonest at the top.

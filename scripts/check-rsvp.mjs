@@ -136,7 +136,7 @@ for (const [w, h, t] of [[390, 844, 'phone'], [1280, 900, 'laptop']]) {
   if (!/not open for registration/.test(nope)) { bad++; console.log(t, 'unknown screening text:', nope); }
 
   await page.goto(base + '/signups?s=' + ID + '&k=' + hostKey);
-  await page.waitForSelector('table');
+  await page.waitForSelector('.guests');
   const seats = await page.locator('.num b').textContent();
   if (seats !== String(BEFORE + 3)) { bad++; console.log(t, 'host seats', seats, 'want', BEFORE + 3); }
   await page.screenshot({ path: join(outdir, 'host-' + t + '.png'), fullPage: true });

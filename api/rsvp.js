@@ -6,7 +6,7 @@
 // page posts to the list itself when the box is ticked, the way /signup does.
 //
 // GET  ?s=<id>                  what the sign-up page shows: city, date, venue
-// GET  ?s=<id>&k=<host key>     the host's view: seats and names, no emails
+// GET  ?s=<id>&k=<host key>     the host's view: seats, names and who is under 16, no emails
 // GET  ?all=1&k=<admin code>    Andrew's view: every screening, every sign-up, each host link
 // POST { s, people: [{ first, last, email, list } or { first, last, kid: true }] }   saves a row per person; { ok, count, people } back
 //
@@ -100,7 +100,7 @@ async function get(req, res) {
   return send(res, 200, {
     screening: pub(s),
     seats: seats(people),
-    people: people.map((p) => ({ name: (p.first + ' ' + (p.last || '')).trim(), count: p.count }))
+    people: people.map((p) => ({ name: (p.first + ' ' + (p.last || '')).trim(), count: p.count, kid: !!p.kid }))
   });
 }
 
