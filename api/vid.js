@@ -107,11 +107,10 @@ async function page(req, res) {
 <style>
   .page { max-width: 960px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s5); }
   h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(44px, 7vw, 72px); line-height: 0.98; margin: var(--s1) 0 var(--s3); }
-  .words { font-size: 21px; color: var(--ink2); max-width: 62ch; white-space: pre-line; margin-bottom: var(--s4); }
+  .words { font-size: 21px; color: var(--ink); max-width: 62ch; white-space: pre-line; margin-bottom: var(--s4); }
   .frame { position: relative; aspect-ratio: 16 / 9; background: var(--tile); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .from { margin-top: var(--s3); color: var(--ink2); font-size: 17px; }
-</style>
+  .from { margin-top: var(--s3); color: var(--ink); font-size: 17px; }</style>
 </head>
 <body>
 <main class="page">
