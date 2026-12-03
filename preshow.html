@@ -14,14 +14,15 @@
      The start: Pre-show and Post-show, a button each. The player: one slide filling the screen, the next key or a
      click moves on. The editor, behind the /signups password: every slide's words, pictures, order and his notes.
      The start and the player are the room screen of ~/.claude/DESIGN.md: the dark stage, fluid type, the site's own
-     pair of faces. The editor is the admin surface: paper, 15px, 34px targets, 16px inputs.
+     pair of faces. The editor is the admin surface: paper, 36px targets. Since 2026-12-03 (Andrew: no small text, no gray text)
+     nothing is under 18px and no text is dimmed on any of the three.
      scripts/check-preshow.mjs checks the type floor and 4.5:1 contrast on all three. */
-  :root { --stage: #0f0d0c; --ink: #f6f2ec; --dim: #a79c92; --rule: #2b2622; --sage: #b5cbb0;
-    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --pink2: #57534e; --muted: #6b655f; --soft: #f0edea; --strong: #e3ded8; --accent: #7a5c1e; --late: #c81e1e; --ok: #0f766e;
+  :root { --stage: #0f0d0c; --ink: #f6f2ec; --dim: #f6f2ec; --rule: #2b2622; --sage: #b5cbb0;
+    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --pink2: #1c1917; --muted: #1c1917; --soft: #f0edea; --strong: #e3ded8; --accent: #7a5c1e; --late: #c81e1e; --ok: #0f766e;
     --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
   p, h1, h2, h3 { margin: 0; }
   [hidden] { display: none !important; }
   button { font: inherit; cursor: pointer; }
@@ -35,17 +36,17 @@
      pills, no circles with initials, no fades between slides. Words in the film's serif on black, pictures square. */
   .label { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 2.4vw, 40px); color: var(--ink); }
   .st h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(64px, 13vw, 168px); line-height: 0.9; letter-spacing: 0.04em; }
-  .st .where { font-size: clamp(17px, 1.6vw, 24px); color: var(--ink); }
+  .st .where { font-size: clamp(18px, 1.6vw, 24px); color: var(--ink); }
   .go { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
   .big { min-height: 96px; border-radius: 4px; border: 1px solid var(--ink); background: var(--ink); color: var(--stage); font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 3.4vw, 44px); padding: 12px 24px; }
   .big.second { background: transparent; color: var(--ink); }
   .big:hover { opacity: 0.9; }
   .small { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; }
-  .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--ink); font-size: 17px; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; }
+  .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--ink); font-size: 18px; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; }
   .gate { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-  .gate input { font: inherit; font-size: 17px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--dim); background: var(--stage); color: var(--ink); width: 220px; }
+  .gate input { font: inherit; font-size: 18px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--dim); background: var(--stage); color: var(--ink); width: 220px; }
   .gate button { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--stage); font-weight: 600; }
-  .say { color: var(--ink); font-size: 17px; }
+  .say { color: var(--ink); font-size: 18px; }
   .say:empty { display: none; }
   :focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; border-radius: 8px; }
   @media (max-width: 560px) { .go { grid-template-columns: 1fr; } }
@@ -57,7 +58,7 @@
   @keyframes in { from { opacity: 0; } to { opacity: 1; } }
   .s h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(40px, 7vw, 124px); line-height: 1; text-wrap: balance; }
   .s .line { font-size: clamp(20px, 2.5vw, 44px); line-height: 1.35; color: var(--ink); white-space: pre-line; max-width: 34ch; text-wrap: pretty; }
-  .s .open { display: inline-flex; align-items: center; justify-self: start; min-height: 56px; padding: 0 28px; border-radius: 4px; background: var(--ink); color: var(--stage); font-weight: 600; font-size: clamp(17px, 1.5vw, 24px); text-decoration: none; }
+  .s .open { display: inline-flex; align-items: center; justify-self: start; min-height: 56px; padding: 0 28px; border-radius: 4px; background: var(--ink); color: var(--stage); font-weight: 600; font-size: clamp(18px, 1.5vw, 24px); text-decoration: none; }
   /* Words alone sit in the middle. */
   .s.words { place-items: center; text-align: center; }
   .s.words .t { display: grid; gap: 4vh; justify-items: center; max-width: 86vw; }
@@ -75,7 +76,7 @@
   .s.reel .frame { position: relative; width: 100%; min-height: 0; }
   .s.reel .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.8s; }
   .s.reel .frame img.out { opacity: 0; }
-  .s.reel .cap { font-size: clamp(17px, 1.7vw, 30px); color: var(--ink); min-height: 1.45em; text-align: center; }
+  .s.reel .cap { font-size: clamp(18px, 1.7vw, 30px); color: var(--ink); min-height: 1.45em; text-align: center; }
   /* The opening: the name over the redwoods. */
   .s.title { place-items: center; text-align: center; background: linear-gradient(rgba(15,13,12,0.62), rgba(15,13,12,0.82)), var(--pic) center / cover; }
   .s.title .t { display: grid; gap: 3vh; justify-items: center; }
@@ -89,11 +90,11 @@
   .face { display: grid; gap: 1.2vh; justify-items: center; align-content: center; text-align: center; }
   .face img { width: min(14vw, 22vh); aspect-ratio: 4 / 5; object-fit: cover; }
   .face b { font-family: var(--serif); font-weight: 600; font-size: clamp(20px, 2.2vw, 40px); line-height: 1.15; }
-  .face span { font-size: clamp(13px, 1.15vw, 20px); color: var(--dim); }
+  .face span { font-size: clamp(18px, 1.15vw, 20px); color: var(--dim); }
   /* A screen where nobody has a picture yet reads as credits: the names, two columns. */
   .credits { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 1.5vh 6vw; align-content: center; }
   .credits p { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 4.4vw, 76px); line-height: 1.15; }
-  .credits span { font-family: var(--sans); font-weight: 400; font-size: clamp(15px, 1.4vw, 24px); color: var(--dim); margin-left: 0.6em; }
+  .credits span { font-family: var(--sans); font-weight: 400; font-size: clamp(18px, 1.4vw, 24px); color: var(--dim); margin-left: 0.6em; }
   @media (max-width: 760px) {
     .s.split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     .s.split .pic img { max-height: 50vh; }
@@ -105,40 +106,40 @@
   /* The controls under the slide. They fade when the pointer rests. */
   #bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgba(15,13,12,0.9)); transition: opacity 0.4s; }
   #player.idle #bar { opacity: 0; pointer-events: none; }
-  #bar button, #bar span { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; font-size: 15px; font-weight: 500; }
+  #bar button, #bar span { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; font-size: 18px; font-weight: 500; }
   #bar button { border: 0; background: var(--stage); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   #bar span { color: var(--ink); }
   #notes { position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2; max-height: 46vh; overflow: auto; padding: 16px 6vw; background: rgba(15,13,12,0.96); border-top: 1px solid var(--rule); color: var(--ink); font-size: 20px; line-height: 1.5; white-space: pre-line; }
 
   /* The editor */
-  body.paper { background: var(--page); color: var(--pink); font-size: 15px; }
+  body.paper { background: var(--page); color: var(--pink); font-size: 18px; }
   #edit { max-width: 920px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 24px; }
   #edit :focus-visible { outline-color: var(--accent); }
   .ebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 12px 0; border-bottom: 1px solid var(--strong); }
   .ebar h1 { font-size: 26px; font-weight: 600; line-height: 1.2; }
   .ebar div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #saved { font-size: 15px; color: var(--pink2); }
+  #saved { font-size: 18px; color: var(--pink2); }
   #saved.err { color: var(--late); }
-  .eb { font-size: 15px; font-weight: 500; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); white-space: nowrap; }
+  .eb { font-size: 18px; font-weight: 500; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); white-space: nowrap; }
   .eb:hover { border-color: var(--accent); }
   .eb.solid { background: var(--accent); border-color: var(--accent); color: #ffffff; }
   .eb.warn { color: var(--late); }
-  .eb:disabled { color: var(--muted); cursor: default; border-color: var(--soft); }
+  .eb:disabled { cursor: default; border-style: dashed; }
   #edit h2 { font-size: 26px; font-weight: 600; line-height: 1.2; }
   .sec { display: grid; gap: 16px; }
   .sechead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .cardx { background: var(--card); border: 1px solid var(--strong); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
   .chead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .chead b { font-size: 17px; font-weight: 600; margin-right: auto; }
-  .cardx label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--pink2); }
-  .cardx input, .cardx textarea, .cardx select { font: inherit; font-size: 16px; color: var(--pink); background: var(--card); border: 1px solid var(--strong); border-radius: 8px; padding: 8px 12px; min-height: 36px; width: 100%; }
+  .chead b { font-size: 18px; font-weight: 600; margin-right: auto; }
+  .cardx label { display: grid; gap: 4px; font-size: 18px; font-weight: 500; color: var(--pink2); }
+  .cardx input, .cardx textarea, .cardx select { font: inherit; font-size: 18px; color: var(--pink); background: var(--card); border: 1px solid var(--strong); border-radius: 8px; padding: 8px 12px; min-height: 36px; width: 100%; }
   .cardx textarea { resize: vertical; line-height: 1.45; }
   .cardx select { width: auto; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pics { display: grid; gap: 8px; padding: 12px; background: var(--sunk); border-radius: 12px; }
-  .pics > p { font-size: 13px; font-weight: 500; color: var(--pink2); }
+  .pics > p { font-size: 18px; font-weight: 500; color: var(--pink2); }
   .prow { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; }
-  .prow .th { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--card); border: 1px dashed var(--muted); display: grid; place-items: center; font-size: 13px; color: var(--muted); padding: 0; }
+  .prow .th { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--card); border: 1px dashed var(--muted); display: grid; place-items: center; font-size: 18px; color: var(--muted); padding: 0; }
   .prow .th img { width: 100%; height: 100%; object-fit: cover; }
   .prow .fields { display: grid; gap: 4px; }
   .prow .acts { display: flex; gap: 4px; }

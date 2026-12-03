@@ -13,25 +13,24 @@
   /* watchabouna.com/signups. Two views on one page. A host link (?s=<id>&k=<key>) shows one screening: seats and names.
      Andrew's password shows every screening with emails and the host link to hand out, and the screening requests.
      Redone 2026-11-16 as a dashboard on ~/.claude/DESIGN.md, not on the film site's dark ground: the paper palette,
-     Outfit with IBM Plex Mono for counts, the 13 / 15 / 17 / 20 / 26 / 32 ladder, a 4px grid, and one accent that
-     means "you can press this". Admin view starts at 15px with 34px targets; the host view is read on a phone and
-     starts at 17px. scripts/check-rsvp.mjs checks the type floor and 4.5:1 contrast on both views. */
-  :root { --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --ink: #1c1917; --ink2: #57534e; --muted: #6b655f;
+     Outfit with IBM Plex Mono for counts, a 4px grid, and one accent that means "you can press this". Since
+     2026-12-03 (Andrew: no small text, no gray text) nothing is under 18px and every word is the ink. scripts/check-rsvp.mjs checks the type floor and 4.5:1 contrast on both views. */
+  :root { --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --ink: #1c1917; --ink2: #1c1917; --muted: #1c1917;
     --soft: #f0edea; --strong: #e3ded8; --accent: #7a5c1e; --ok: #0f766e; --data: #3a72b0;
     --sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 16px; }
-  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.45; }
   p, h1, h2, h3 { margin: 0; }
-  a { color: var(--accent); text-underline-offset: 3px; }
+  a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
   a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
   [hidden] { display: none !important; }
   .page { max-width: 1040px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 24px; }
   .bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
   .bar h1 { font-size: 26px; font-weight: 600; line-height: 1.2; }
-  .bar a { font-size: 15px; }
+  .bar a { font-size: 18px; }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pills a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--strong); background: var(--card); font-size: 15px; font-weight: 500; text-decoration: none; }
+  .pills a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--strong); background: var(--card); font-size: 18px; font-weight: 500; text-decoration: none; }
   .pills a:hover { border-color: var(--accent); }
 
   /* The screenings at a glance: one plain table, a row each, with a total. No number sits in a box of its own
@@ -41,18 +40,18 @@
      and labels are in ink, never in the mark's colour. Hovering a bar or a column shows its numbers. */
   .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; background: var(--card); border: 1px solid var(--strong); border-radius: 16px; padding: 24px; margin-bottom: 16px; }
   .chart { display: grid; gap: 12px; align-content: start; min-width: 0; }
-  .chart h2 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .chart h2 { font-size: 20px; font-weight: 600; line-height: 1.3; }
   .brow { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; min-height: 34px; text-decoration: none; }
-  .blabel { font-size: 15px; font-weight: 500; line-height: 1.25; }
+  .blabel { font-size: 18px; font-weight: 500; line-height: 1.25; }
   .btrack { display: flex; align-items: center; gap: 8px; }
   .mark { height: 16px; background: var(--data); border-radius: 0 4px 4px 0; }
-  .bval { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--ink); }
+  .bval { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--ink); }
   .cols { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid var(--strong); }
   .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
   .col i { display: block; width: 100%; max-width: 24px; background: var(--data); border-radius: 4px 4px 0 0; }
-  .col b { font-family: var(--mono); font-size: 13px; font-weight: 600; line-height: 1.4; }
-  .axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
-  .tip { position: fixed; z-index: 10; max-width: 260px; background: var(--ink); color: #ffffff; font-size: 13px; line-height: 1.4; padding: 4px 8px; border-radius: 8px; pointer-events: none; }
+  .col b { font-family: var(--mono); font-size: 18px; font-weight: 600; line-height: 1.4; }
+  .axis { display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); }
+  .tip { position: fixed; z-index: 10; max-width: 260px; background: var(--ink); color: #ffffff; font-size: 18px; line-height: 1.4; padding: 4px 8px; border-radius: 8px; pointer-events: none; }
   @media (max-width: 760px) { .charts { grid-template-columns: 1fr; padding: 16px; gap: 24px; } .brow { grid-template-columns: 112px 1fr; } }
 
   .glance td, .glance th { padding-top: 8px; padding-bottom: 8px; }
@@ -63,23 +62,25 @@
   .panel { background: var(--card); border: 1px solid var(--strong); border-radius: 16px; padding: 24px; display: grid; gap: 16px; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
   .head h2 { font-size: 26px; font-weight: 600; line-height: 1.2; }
-  .head .sub { font-size: 15px; color: var(--ink2); }
-  .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 12px; border-radius: 999px; background: var(--sunk); color: var(--ink2); font-size: 13px; font-weight: 500; margin-left: 8px; vertical-align: middle; }
+  .head .sub { font-size: 18px; color: var(--ink2); }
+  .tag { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--sunk); color: var(--ink2); font-size: 18px; font-weight: 500; margin-left: 8px; vertical-align: middle; }
   .num { display: flex; align-items: baseline; gap: 8px; }
   .num b { font-family: var(--mono); font-size: 26px; font-weight: 600; line-height: 1.2; }
-  .num span { font-size: 15px; color: var(--ink2); }
-  .facts { font-size: 15px; color: var(--ink2); }
+  .num span { font-size: 18px; color: var(--ink2); }
+  .facts { font-size: 18px; color: var(--ink2); }
 
   .tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 12px; background: var(--sunk); border-radius: 12px; }
-  .hostlink { display: grid; gap: 4px; flex: 1 1 320px; font-size: 13px; color: var(--ink2); }
-  .hostlink input { font: inherit; font-family: var(--mono); font-size: 16px; font-weight: 500; min-height: 36px; padding: 0 12px; border: 1px solid var(--strong); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%; }
-  .btn { font: inherit; font-size: 15px; font-weight: 500; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); cursor: pointer; white-space: nowrap; }
+  .hostlink { display: grid; gap: 4px; flex: 1 1 320px; font-size: 18px; color: var(--ink2); }
+  .hostlink input { font: inherit; font-family: var(--mono); font-size: 18px; font-weight: 500; min-height: 36px; padding: 0 12px; border: 1px solid var(--strong); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%; }
+  .btn { font: inherit; font-size: 18px; font-weight: 500; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); cursor: pointer; white-space: nowrap; }
   .btn:hover { border-color: var(--accent); }
   .btn.solid { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
   .tw { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); padding: 8px 16px 8px 0; border-bottom: 1px solid var(--strong); white-space: nowrap; }
+  .tw table { min-width: 660px; }
+  @media (max-width: 640px) { #cards > table { display: block; overflow-x: auto; white-space: nowrap; } }
+  table { width: 100%; border-collapse: collapse; font-size: 18px; }
+  th { text-align: left; font-size: 18px; font-weight: 600; color: var(--muted); padding: 8px 16px 8px 0; border-bottom: 1px solid var(--strong); white-space: nowrap; }
   td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--soft); vertical-align: top; }
   tr:last-child td { border-bottom: 0; }
   th:last-child, td:last-child { padding-right: 0; }
@@ -87,27 +88,27 @@
   td.n, th.n { font-family: var(--mono); text-align: right; }
   td.n { font-weight: 600; }
   td.when { color: var(--ink2); white-space: nowrap; }
-  .by { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .by { display: block; color: var(--muted); font-size: 18px; font-weight: 400; }
   .yes { color: var(--ok); font-weight: 500; }
-  .empty { color: var(--ink2); font-size: 15px; }
+  .empty { color: var(--ink2); font-size: 18px; }
 
   .req { padding: 16px 0; border-top: 1px solid var(--soft); display: grid; gap: 4px; }
   .req:first-of-type { border-top: 0; padding-top: 0; }
-  .req b { font-size: 17px; font-weight: 600; }
-  .req .city { color: var(--ink2); font-size: 15px; margin-left: 8px; }
+  .req b { font-size: 20px; font-weight: 600; }
+  .req .city { color: var(--ink2); font-size: 18px; margin-left: 8px; }
   .req .who { color: var(--ink2); }
-  .req div span { color: var(--muted); }
+  .req div span { color: var(--ink); font-weight: 600; }
   .req .note { white-space: pre-wrap; margin-top: 4px; }
 
   .gate { max-width: 420px; }
   .gate form { display: grid; gap: 12px; }
-  .gate label { display: grid; gap: 8px; font-size: 15px; font-weight: 500; }
-  .gate input { font: inherit; font-size: 17px; min-height: 44px; padding: 0 12px; border: 1px solid var(--strong); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%; }
+  .gate label { display: grid; gap: 8px; font-size: 18px; font-weight: 500; }
+  .gate input { font: inherit; font-size: 20px; min-height: 44px; padding: 0 12px; border: 1px solid var(--strong); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%; }
   .gate .btn { min-height: 44px; }
-  .msg { color: var(--ink2); font-size: 15px; }
+  .msg { color: var(--ink2); font-size: 18px; }
   .msg:empty { display: none; }
   .msg.err { color: #c81e1e; }
-  .fine { font-size: 13px; color: var(--muted); }
+  .fine { font-size: 18px; color: var(--muted); }
 
   @media (max-width: 640px) { .page { padding: 16px 16px 64px; gap: 16px; } .panel { padding: 16px; } }
 
@@ -118,7 +119,7 @@
   .hostnav { display: none; }
   body.host { background: #ffffff; color: #2a322c; font-size: 19px; line-height: 1.55; --ink: #2a322c; --rule: rgba(42,50,44,0.25); --serif: 'Cormorant Garamond', Georgia, serif; }
   body.host .hostnav { display: flex; justify-content: center; align-items: center; gap: 8px 24px; min-height: 64px; }
-  body.host .hostnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
+  body.host .hostnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--ink); text-decoration: none; font-size: 18px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; }
   body.host .hostnav a.gold { color: #8f4a2e; }
   body.host .bar { display: none; }
   body.host .page { max-width: 1080px; padding: 40px 24px 96px; gap: 0; }
@@ -128,17 +129,17 @@
   .hosthead .sub { font-size: 21px; color: var(--ink); }
   .hosthead .num { display: block; margin-top: 24px; font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1.15; color: var(--ink); }
   .hosthead .num b { font-family: inherit; font-size: inherit; font-weight: inherit; }
-  .hosthead .tag { background: none; border: 1px solid var(--ink); color: var(--ink); font-family: var(--sans); font-size: 15px; min-height: 32px; margin-left: 16px; }
-  .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 32px; font-size: 17px; }
+  .hosthead .tag { background: none; border: 1px solid var(--ink); color: var(--ink); font-family: var(--sans); font-size: 18px; min-height: 32px; margin-left: 16px; }
+  .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 32px; font-size: 20px; }
   .sort span { margin-right: 8px; }
-  .sort button { font: inherit; font-size: 17px; font-weight: 500; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); background: #ffffff; color: var(--ink); cursor: pointer; }
+  .sort button { font: inherit; font-size: 20px; font-weight: 500; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); background: #ffffff; color: var(--ink); cursor: pointer; }
   .sort button[aria-pressed="true"] { background: #33503c; border-color: #33503c; color: #ffffff; }
   .guests { list-style: none; margin: 0; padding: 16px 0 0; columns: 3; column-gap: 64px; }
   .guests li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
   .guests b { font-family: var(--serif); font-weight: 600; font-size: 26px; line-height: 1.2; }
-  .guests span { font-size: 17px; white-space: nowrap; }
+  .guests span { font-size: 20px; white-space: nowrap; }
   body.host .empty { font-size: 19px; color: var(--ink); padding-top: 32px; }
-  body.host .fine { font-size: 17px; color: var(--ink); margin-top: 40px; }
+  body.host .fine { font-size: 20px; color: var(--ink); margin-top: 40px; }
   body.host .msg { font-size: 19px; }
   @media (max-width: 960px) { .guests { columns: 2; column-gap: 40px; } }
   @media (max-width: 600px) { .guests { columns: 1; } body.host .page { padding: 24px 24px 64px; } .hosthead { padding-bottom: 32px; } .hosthead .num { font-size: 30px; } body.host .hostnav a { letter-spacing: 0.16em; } }
