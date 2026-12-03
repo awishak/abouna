@@ -28,13 +28,11 @@
   .request button:hover { background: #16261b; }
   .request button:disabled { opacity: 0.6; cursor: default; }
   .request button:focus-visible, .request input:focus-visible, .request select:focus-visible, .request textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .msg { grid-column: 1 / -1; min-height: 1.5em; color: var(--ink2); font-size: 17px; }
+  .msg { grid-column: 1 / -1; min-height: 1.5em; color: var(--ink); font-size: 18px; }
   .msg.err { color: #a3200b; }
   .done { display: none; }
   .done h3 { margin-top: var(--s1); }
   .done .lead { font-size: 20px; margin-bottom: 0; }
-  .fine { font-size: 16px; color: var(--ink2); margin-top: var(--s3); max-width: 60ch; }
-  .fine a { color: var(--gold); }
   .trap { position: absolute; left: -5000px; }
 </style>
 </head>
@@ -69,7 +67,7 @@
     <h3 id="doneTitle"></h3>
     <p class="lead" id="doneText"></p>
   </div>
-  <p class="fine" id="foot"><a href="/#screenings">Back to screenings</a>.</p>
+  <p class="fine" id="foot"><a class="chip" href="/#screenings">Back to screenings</a></p>
 </main>
 <footer><div class="wrap"><a href="https://www.instagram.com/andrewishak/" target="_blank" rel="noopener">Instagram</a><a href="https://youtube.com/@andrewishak" target="_blank" rel="noopener">YouTube</a><a href="https://www.facebook.com/andrewishak" target="_blank" rel="noopener">Facebook</a><p>© 2026 Andrew Ishak</p></div></footer>
 <script>

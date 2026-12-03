@@ -1,5 +1,5 @@
 /* watchabouna.com. Built from design/a.html (Cathedral), the direction picked 2026-10-12. */
-:root { --bg: #ffffff; --tile: #ffffff; --ink: #2a322c; --ink2: #5b655d; --gold: #8f4a2e; --gold-ink: #ffffff; --line: rgba(42,50,44,0.11); --moss: #4f6b53; --forest: #33503c; --mist: #ffffff;
+:root { --bg: #ffffff; --tile: #ffffff; --ink: #2a322c; --ink2: #2a322c; --gold: #8f4a2e; --gold-ink: #ffffff; --line: rgba(42,50,44,0.11); --moss: #4f6b53; --forest: #33503c; --mist: #ffffff;
   --display: 'Cormorant Garamond', Georgia, serif; --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Outfit', -apple-system, sans-serif;
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 96px; --col: 1080px; }
 * { box-sizing: border-box; }
@@ -348,3 +348,21 @@ section.grove { padding-top: var(--s5); }
 .hero .sub { text-align: left; white-space: normal; font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--ink); text-shadow: none; font-size: clamp(22px, 2.8vw, 34px); margin-top: var(--s2); }
 footer .wrap { text-align: center; }
 footer a { margin: 0 9px; }
+
+/* Type and colour, 2026-12-03 (Andrew: "remve small text and gray text. i hate gray text. make any link more
+   porminet and maybe a chip"). Every word is the dark ink: --ink2 is now the same colour as --ink. Nothing is
+   under 18px. A link that is not already a button is a chip. Nav and footer links stay plain dark text. */
+.label { font-size: 18px; letter-spacing: 0.22em; }
+.nav a.l { font-size: 18px; letter-spacing: 0.2em; }
+@media (max-width: 720px) { .nav a.l { font-size: 18px; letter-spacing: 0.04em; } }
+.btn, .pacts .btn, .kacts .btn, .tacts .btn { font-size: 18px; letter-spacing: 0.06em; }
+.show .btn { font-size: 18px; letter-spacing: 0.03em; min-height: 44px; }
+.row span, .names span, .show .what span, .tile .line, .sc1 .line, footer, .about figcaption, .kit span, .kcast span, .request label, .msg, .ksec h4, .ktile span, .ksyn, .leaflet-container, .leaflet-popup-content { font-size: 18px; }
+.leaflet-control-attribution { font-size: 18px !important; }
+.fine { font-size: 18px; color: var(--ink); margin-top: var(--s3); }
+.chip, .tile .go, .kit b, a.row .gold, .klinks a, .ksyn a { display: inline-flex; align-items: center; justify-content: center; justify-self: start; min-height: 48px; padding: 8px 20px; border: 2px solid var(--gold); border-radius: 24px; background: #fff; color: var(--gold); font-family: var(--sans); font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; text-decoration: none; text-align: center; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.chip:hover, .tile:hover .go, .kit a:hover b, a.row:hover .gold, .klinks a:hover, .ksyn a:hover { background: var(--gold); color: #fff; }
+.chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+a.row .gold { margin-left: 10px; vertical-align: middle; min-height: 40px; padding: 4px 16px; }
+.tile .go { margin-top: var(--s1); padding-top: 8px; }
+.leaflet-container .leaflet-control-attribution, .leaflet-container .leaflet-control-attribution a { color: var(--ink); }

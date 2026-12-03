@@ -25,7 +25,7 @@
   .request form { grid-template-columns: 1fr 1fr; gap: var(--s2); }
   .request textarea { font: inherit; font-size: 19px; line-height: 34px; min-height: 190px; padding: 11px 18px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff repeating-linear-gradient(180deg, transparent 0 33px, rgba(79,107,83,0.2) 33px 34px) local 0 11px; color: var(--ink); width: 100%; resize: vertical; box-shadow: 0 1px 2px rgba(42,50,44,0.08), 0 14px 30px -14px rgba(42,50,44,0.3); transform: rotate(-0.7deg); transition: transform .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s; margin-top: 8px; }
   .request textarea:focus { transform: rotate(0deg) translateY(-2px); box-shadow: 0 1px 2px rgba(42,50,44,0.08), 0 22px 36px -16px rgba(42,50,44,0.36); }
-  .request .add { grid-column: 1 / -1; display: grid; place-items: center; gap: 4px; min-height: 104px; padding: var(--s2); border: 2px dashed var(--gold); border-radius: 12px; background: #fff; color: var(--gold); font-size: 17px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-align: center; }
+  .request .add { grid-column: 1 / -1; display: grid; place-items: center; gap: 4px; min-height: 104px; padding: var(--s2); border: 2px dashed var(--gold); border-radius: 12px; background: #fff; color: var(--gold); font-size: 18px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; text-align: center; }
   .request .add .plus { font-family: var(--serif); font-size: 52px; line-height: 0.7; font-weight: 600; transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
   .request .add:hover .plus, .request .add.over .plus { transform: rotate(90deg) scale(1.15); }
   .request .add:active .plus { transform: rotate(180deg) scale(0.9); }
@@ -44,7 +44,7 @@
   .send:hover { background: #16261b; }
   .send:disabled { cursor: default; background: linear-gradient(90deg, #16261b var(--p, 0%), #6f8474 var(--p, 0%)); transition: none; }
   .send:focus-visible, .request input:focus-visible, .request textarea:focus-visible, .thumbs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .msg { grid-column: 1 / -1; min-height: 1.5em; color: var(--ink2); font-size: 17px; }
+  .msg { grid-column: 1 / -1; min-height: 1.5em; color: var(--ink); font-size: 18px; }
   .msg.err { color: #a3200b; }
   .trap { position: absolute; left: -5000px; }
   .done { display: none; text-align: center; padding: var(--s2) 0 var(--s4); }
