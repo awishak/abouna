@@ -19,8 +19,14 @@
      as a page, for the "Read this online" link at the top of that email. The words are his, from his dictation that day.
      The same letter, with the pictures at web addresses, is what he pastes into Gmail (mockups/email/santa-clara.html).
      All text is the ink colour, nothing under 18px. */
-  .letter { max-width: 720px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s5); color: var(--ink); display: grid; gap: var(--s3); font-size: 20px; line-height: 1.6; }
+  /* The frame, 2026-12-04: Andrew found the bare column too freeform. The site's nav on top, then the letter as a
+     bordered sheet on a pale ground, with the bridge picture running edge to edge across the top of the sheet. */
+  body { background: #f3efe6; }
+  .page { max-width: 760px; margin: 0 auto; padding: var(--s4) var(--s2) var(--s5); }
+  .letter { background: #fff; border: 1px solid var(--ink); border-radius: 10px; overflow: hidden; padding: 0 var(--s4) var(--s4); color: var(--ink); display: grid; gap: var(--s3); font-size: 20px; line-height: 1.6; }
   .letter img { width: 100%; height: auto; border-radius: 8px; }
+  .letter .bridge { width: calc(100% + 2 * var(--s4)); max-width: none; margin: 0 calc(-1 * var(--s4)) var(--s1); border-radius: 0; border-bottom: 1px solid var(--ink); }
+  @media (max-width: 560px) { .letter { padding: 0 var(--s3) var(--s3); } .letter .bridge { width: calc(100% + 2 * var(--s3)); margin: 0 calc(-1 * var(--s3)) var(--s1); } }
   .letter .map { border: 1px solid var(--line); }
   .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 12px 24px; }
   .facts dt { font-weight: 600; }
@@ -29,10 +35,16 @@
 </style>
 </head>
 <body>
-<main class="letter">
-  <img src="/mail/bridge.jpg" alt="Andrew Ishak and Dina Hanna on the bridge in the redwoods" width="1400" height="419">
+<nav class="nav"><div class="wrap">
+  <a class="l" href="/">Abouna</a>
+  <a class="l gold" href="/#screenings">Screenings</a>
+</div></nav>
 
-  <p>Hey,</p>
+<div class="page">
+<main class="letter">
+  <img class="bridge" src="/mail/bridge.jpg" alt="Andrew Ishak and Dina Hanna on the bridge in the redwoods" width="1400" height="419">
+
+  <p>Hey!</p>
 
   <p>I'm so excited that you're coming to a screening of Abouna tonight in Santa Clara! Here's all the information you need to know.</p>
 
@@ -57,5 +69,6 @@
 
   <p><a class="chip" href="/rsvp?s=santa-clara-2026-12-04">The screening page</a></p>
 </main>
+</div>
 </body>
 </html>
