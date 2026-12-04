@@ -159,10 +159,10 @@
 
   /* ---------- the server ---------- */
   async function load() {
-    const r = await fetch('/api/game' + (view === 'control' ? '?top=1' : ''), { headers: { 'x-abouna-key': KEY }, cache: 'no-store' });
+    const r = await fetch('/api/game?host=1' + (view === 'control' ? '&top=1' : ''), { headers: { 'x-abouna-key': KEY }, cache: 'no-store' });
     if (r.status === 401) { KEY = ''; try { sessionStorage.removeItem('abouna-host'); } catch (e) {} return door(); }
     const j = await r.json().catch(() => null);
-    if (r.ok && j) take(j);
+    if (r.ok && j && j.admin) take(j);
   }
   function take(j) { off = j.now - Date.now(); S = { ...j, preview: j.preview || (S && S.preview) || [] }; draw(); }
   async function act(a, more) {
@@ -380,7 +380,7 @@
     const k = e.target.k.value.trim();
     if (!k) return;
     $('say').textContent = 'Opening.';
-    const r = await fetch('/api/game', { headers: { 'x-abouna-key': k }, cache: 'no-store' }).catch(() => null);
+    const r = await fetch('/api/game?host=1', { headers: { 'x-abouna-key': k }, cache: 'no-store' }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!r || !r.ok) { $('say').textContent = j.error || 'That did not work. Try again.'; return; }
     KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}

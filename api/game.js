@@ -165,7 +165,9 @@ export default async function handler(req, res) {
       const s = await getState();
       if (k) return send(res, 200, await mine(s, now, { top: !!(req.query || {}).top }));
       // A full room asks once a second each; the edge answers all of them from one read.
-      res.setHeader('cache-control', 'public, s-maxage=1');
+      // Only the bare address is held: his pages ask with ?host=1, so an answer kept for the room is never handed to him.
+      if (!Object.keys(req.query || {}).length) res.setHeader('cache-control', 'public, s-maxage=1');
+      res.setHeader('vary', 'x-abouna-key');
       return send(res, 200, pub(s, now));
     }
     if (req.method === 'POST') {
