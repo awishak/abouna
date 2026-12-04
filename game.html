@@ -267,7 +267,6 @@
     if (!c || !S || S.mode !== 'quiz') return;
     const p = phase();
     c.textContent = p === 'open' ? Math.ceil(left() / 1000) : p === 'locked' ? '0' : '';
-    if (S.phase === 'open' && p === 'locked' && view === 'screen') drawScreen();
   }
   function full() {
     const d = document.documentElement;
@@ -389,7 +388,7 @@
   });
 
   setInterval(() => { if (view && KEY) load().catch(() => {}); }, 1200);
-  setInterval(() => { if (view === 'screen') tick(); else if (view === 'control') tickControl(); }, 200);
+  setInterval(() => { if (view === 'screen') draw(); else if (view === 'control') tickControl(); }, 200);
   if (KEY) show(location.hash === '#control' ? 'control' : 'screen'); else door();
 })();
 </script>

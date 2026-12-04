@@ -38,7 +38,7 @@ const CONTRAST = `(() => {
 })()`;
 const SMALL = `Array.from(document.querySelectorAll('body *')).filter((el) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) && el.getClientRects().length && parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => el.tagName + '.' + el.className + ' ' + getComputedStyle(el).fontSize)`;
 // Anything on a slide that runs past the edge of the screen.
-const SPILL = `Array.from(document.querySelectorAll('#slide .s *')).filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1); }).map((el) => el.tagName + '.' + el.className).slice(0, 5)`;
+const SPILL = `Array.from(document.querySelectorAll('#slide .s *')).filter((el) => !el.closest('.strip')).filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1); }).map((el) => el.tagName + '.' + el.className).slice(0, 5)`;
 
 const browser = await chromium.launch({ channel: 'chrome' });
 let bad = 0;
@@ -77,7 +77,9 @@ for (const [w, h, t] of [[1280, 720, 'laptop'], [390, 844, 'phone']]) {
       await design(page, part + ' ' + (n + 1) + ' ' + t + ' (' + title + ')');
       const spill = await page.evaluate(SPILL);
       if (spill.length) fail(t, label, title, 'runs off the screen:', JSON.stringify(spill));
-      await page.keyboard.press('ArrowRight');
+      // A slide of many pictures is a picture a press: two pictures are looked at, then Next slide moves on.
+      if (await page.locator('#skipBtn').isVisible() && (await page.locator('#strip .now').getAttribute('data-pic')) !== '0') { await page.mouse.move(200, 200); await page.click('#skipBtn'); }
+      else await page.keyboard.press('ArrowRight');
     }
     console.log(t, part, seen.length, 'screens:', seen.join(' / '));
     if (!(await page.locator('#start').isVisible())) fail(t, part, 'did not end back at the start');
@@ -123,7 +125,7 @@ for (const [w, h, t] of [[1280, 720, 'laptop'], [390, 844, 'phone']]) {
   await page.waitForSelector('#slide .split img');
   await page.waitForFunction(() => { const i = document.querySelector('#slide .split img'); return i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => fail(t, 'the uploaded picture did not load on the slide'));
   await page.screenshot({ path: join(outdir, 'added-slide-' + t + '.png') });
-  await page.goto(base + '/preshow#pre/10');
+  await page.goto(base + '/preshow#pre/11'); // Heather, one later since the quiz slide went in before it
   await page.waitForSelector('#player:not([hidden])');
   await page.click('#notesBtn');
   if (!/thank my wife/.test(await page.locator('#notes').textContent())) fail(t, 'his notes did not open on the Heather slide');

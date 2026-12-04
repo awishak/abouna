@@ -35,6 +35,7 @@ globalThis.fetch = async (url, init = {}) => {
 };
 
 export const { default: handler } = await import('../api/game.js');
+const { default: preshow } = await import('../api/preshow.js');
 
 // One call to the API, the way Vercel would make it.
 export async function call(method, { headers = {}, query = {}, body } = {}) {
@@ -58,6 +59,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const r = await call(req.method, { headers: req.headers, query: Object.fromEntries(u.searchParams), body: raw ? JSON.parse(raw) : undefined });
       rs.writeHead(r.status, { 'content-type': 'application/json' });
       return rs.end(JSON.stringify(r.json));
+    }
+    if (u.pathname === '/api/preshow') {
+      let raw = '', status = 200, out = '';
+      for await (const c of req) raw += c;
+      const res = { setHeader: () => {}, status: (x) => { status = x; return res; }, end: (t) => { out = t; } };
+      await preshow({ method: req.method, headers: req.headers, query: Object.fromEntries(u.searchParams), body: raw ? JSON.parse(raw) : undefined }, res);
+      rs.writeHead(status, { 'content-type': 'application/json' });
+      return rs.end(out);
     }
     if (u.pathname.startsWith('/api/')) { rs.writeHead(404, { 'content-type': 'application/json' }); return rs.end('{}'); }
     const file = PAGES[u.pathname] || u.pathname.slice(1);

@@ -143,7 +143,7 @@ async function standings(s) {
 // What only he sees, on top of the public state.
 async function mine(s, now, want) {
   const o = { ...pub(s, now), admin: true, on: s.on, mode: s.mode, n: s.n, title: TITLE, secs: s.secs, choices: CHOICES, total: QUIZ.length, asks: ASKS.length,
-    quiz: QUIZ.map((q) => ({ text: q.text, options: q.options, correct: q.correct })), askList: ASKS.map((_, i) => askText(s, i)), next: showNow(now) };
+    quiz: QUIZ.map((q) => ({ text: q.text, options: q.options, correct: q.correct })), askList: ASKS.map((_, i) => askText(s, i)), askRaw: ASKS, next: showNow(now) };
   if (!s.show) return o;
   o.players = (await all(STATE + ':p:' + s.show + ':*', 'key')).length;
   if (s.mode === 'quiz') o.answered = (await all(STATE + ':a:' + s.show + ':*:' + s.n, 'key')).length;

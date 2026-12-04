@@ -70,8 +70,18 @@
   .s.split .pic { display: grid; place-items: center; height: 100%; min-height: 0; }
   .s.split .pic img { max-height: 84vh; max-width: 100%; object-fit: contain; }
   .s.split .pic img.flat { background: #fff; padding: 3vh; width: min(100%, 70vh); }
-  /* More than one picture: the pictures are the slide, one at a time, the title small above them. */
-  .s.reel { grid-template-rows: auto 1fr auto; gap: 2.5vh; justify-items: center; padding: 4vh 4vw; }
+  /* More than one picture is a chooser (Andrew, 2026-12-04: "choose from a film strip at bottom, or choose to do
+     slideshow mode"): the picture, its caption, and every picture in a strip along the bottom. Slideshow in the bar
+     plays them in turn and puts the strip away. */
+  .s.reel { grid-template-rows: auto 1fr auto auto; gap: 2vh; justify-items: center; padding: 3vh 4vw 76px; }
+  .s.reel.show { padding-bottom: 72px; }
+  .s.reel.show .strip { display: none; }
+  .s.reel:not(.show) .frame img { transition: none; }
+  .strip { display: flex; gap: 8px; width: 100%; overflow-x: auto; padding: 4px; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip button { flex: none; height: 11vh; min-width: 8vh; padding: 0; border: 0; background: none; opacity: 0.55; }
+  .strip button img { height: 100%; width: auto; }
+  .strip button.now { opacity: 1; outline: 3px solid var(--ink); outline-offset: 1px; }
   .s.reel h2 { font-size: clamp(26px, 3.2vw, 56px); }
   .s.reel .frame { position: relative; width: 100%; min-height: 0; }
   .s.reel .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.8s; }
@@ -95,7 +105,45 @@
   .credits { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 1.5vh 6vw; align-content: center; }
   .credits p { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 4.4vw, 76px); line-height: 1.15; }
   .credits span { font-family: var(--sans); font-weight: 400; font-size: clamp(18px, 1.4vw, 24px); color: var(--dim); margin-left: 0.6em; }
+  /* Names only for now (Andrew, 2026-12-04: "get rid of pics for now and just list all the names on one page"). */
+  .names { columns: 4; column-gap: 4vw; align-self: center; min-height: 0; }
+  .names p { font-family: var(--serif); font-weight: 600; font-size: clamp(18px, min(2.2vw, 3.9vh), 44px); line-height: 1.25; break-inside: avoid; }
+  .names p.label { font-style: italic; font-weight: 500; color: var(--sage); break-after: avoid; }
+  .names p.label:not(:first-child) { margin-top: 0.8em; }
+
+  /* The quiz on a slide. The drawing is /game's, kept the same here. */
+  .s.words .url { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 6vw, 104px); line-height: 1; padding: 0.25em 0.5em; background: var(--ink); color: var(--stage); border-radius: 4px; }
+  .s.quiz { grid-template-rows: auto auto 1fr auto; gap: 2.4vh; padding: 4vh 6vw 9vh; }
+  .s.quiz .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 3vw; }
+  .s.quiz .clock { font-family: var(--serif); font-weight: 600; font-size: clamp(44px, min(7vw, 11vh), 124px); line-height: 0.8; font-variant-numeric: lining-nums tabular-nums; }
+  .s.quiz h2 { font-size: clamp(26px, min(3.7vw, 6.4vh), 68px); line-height: 1.08; text-wrap: pretty; }
+  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; align-content: center; min-height: 0; }
+  .o { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1.4vw; align-items: center; padding: 1.8vh 1.8vw; border: 1px solid var(--ink); border-radius: 4px; font-size: clamp(18px, min(2.3vw, 3.9vh), 42px); line-height: 1.2; overflow: hidden; }
+  .o .k { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.3em; line-height: 1; position: relative; }
+  .o .n { font-family: var(--serif); font-weight: 600; font-size: 1.3em; line-height: 1; font-variant-numeric: lining-nums tabular-nums; position: relative; }
+  .o .w { position: relative; }
+  .o .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(246,242,236,0.16); transition: width 0.9s cubic-bezier(.2,.8,.2,1); }
+  .o.right { background: var(--sage); border-color: var(--sage); color: var(--stage); }
+  .o.right .fill { background: rgba(15,13,12,0.14); }
+  .s.quiz .why { font-size: clamp(18px, min(2vw, 3.4vh), 36px); line-height: 1.3; min-height: 3.9em; text-wrap: pretty; }
+  .s.top { grid-template-rows: auto 1fr; gap: 2vh; padding-bottom: 9vh; }
+  .s.top h2 { font-size: clamp(36px, 4.6vw, 84px); }
+  .rank { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; align-content: stretch; min-height: 0; }
+  .rank li { display: grid; grid-template-columns: 9vh 1fr auto; gap: 2vw; align-items: center; border-top: 1px solid var(--rule); font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 4.4vh, 60px); line-height: 1; opacity: 0; transform: translateY(3vh); }
+  .rank li.in { opacity: 1; transform: none; transition: opacity 0.5s, transform 0.6s cubic-bezier(.2,1.3,.4,1); }
+  .rank li .r { font-style: italic; font-weight: 500; font-size: clamp(22px, 4.4vh, 60px); }
+  .rank li .sc { font-variant-numeric: lining-nums tabular-nums; }
+  .rank li.first { color: var(--sage); font-size: clamp(30px, 6.2vh, 88px); }
+  .rank li.first.in { animation: win 1.1s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes win { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+  .s.ask { grid-template-rows: auto auto 1fr; gap: 3vh; padding-bottom: 9vh; }
+  .s.ask h2 { font-size: clamp(32px, 4.6vw, 84px); }
+  .said { display: grid; gap: 2.2vh; align-content: start; min-height: 0; }
+  .said p { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 3.2vw, 58px); line-height: 1.15; }
   @media (max-width: 760px) {
+    .names { columns: 2; }
+    .s.people { overflow-y: auto; }
+    .os { grid-template-columns: 1fr; }
     .s.split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     .s.split .pic img { max-height: 50vh; }
     .faces { grid-template-columns: repeat(2, 1fr); }
@@ -104,12 +152,19 @@
   }
 
   /* The controls under the slide. They fade when the pointer rests. */
-  #bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgba(15,13,12,0.9)); transition: opacity 0.4s; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgba(15,13,12,0.9)); transition: opacity 0.4s; }
   #player.idle #bar { opacity: 0; pointer-events: none; }
   #bar button, #bar span { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; font-size: 18px; font-weight: 500; }
   #bar button { border: 0; background: var(--stage); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   #bar span { color: var(--ink); }
   #notes { position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2; max-height: 46vh; overflow: auto; padding: 16px 6vw; background: rgba(15,13,12,0.96); border-top: 1px solid var(--rule); color: var(--ink); font-size: 20px; line-height: 1.5; white-space: pre-line; }
+
+  #bar select { min-height: 44px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--ink); background: var(--stage); color: var(--ink); font: inherit; font-size: 18px; }
+  /* What only he acts on, over the slide when he asks for it: the top 10 names, or what the room typed. */
+  #panel { position: absolute; left: 0; right: 0; bottom: 68px; z-index: 2; max-height: 60vh; overflow: auto; padding: 16px 6vw; background: rgba(15,13,12,0.96); border-top: 1px solid var(--rule); color: var(--ink); font-size: 20px; line-height: 1.4; display: grid; gap: 8px; }
+  #panel div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  #panel button { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--ink); background: var(--stage); color: var(--ink); font-size: 18px; }
+  #panel button.on { background: var(--ink); color: var(--stage); }
 
   /* The editor */
   body.paper { background: var(--page); color: var(--pink); font-size: 18px; }
@@ -146,7 +201,7 @@
   .prow .eb { padding: 0 12px; }
   .padd { display: flex; flex-wrap: wrap; gap: 8px; }
   @media (max-width: 640px) { #edit { padding: 16px 16px 64px; } .two { grid-template-columns: 1fr; } .prow { grid-template-columns: 56px 1fr; } .prow .acts { grid-column: 1 / -1; } }
-  @media (prefers-reduced-motion: reduce) { .s { animation: none; } .s.reel .frame img, #bar { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .s { animation: none; } .s.reel .frame img, #bar, .o .fill, .rank li, .rank li.in, .rank li.first.in { transition: none; animation: none; } .rank li.in { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -176,11 +231,18 @@
 <div id="player" hidden>
   <div id="slide"></div>
   <div id="notes" hidden></div>
+  <div id="panel" hidden></div>
   <div id="bar">
     <button type="button" data-p="exit">Exit</button>
-    <button type="button" data-p="back">Back</button>
+    <button type="button" data-p="back" id="backBtn">Back</button>
     <span id="count"></span>
-    <button type="button" data-p="next">Next</button>
+    <button type="button" data-p="next" id="nextBtn">Next</button>
+    <button type="button" data-p="skip" id="skipBtn" hidden>Next slide</button>
+    <button type="button" data-p="mode" id="modeBtn" hidden>Slideshow</button>
+    <button type="button" data-p="phones" id="phonesBtn" hidden></button>
+    <select id="secsSel" aria-label="Time limit" hidden></select>
+    <button type="button" data-p="panel" id="panelBtn" hidden></button>
+    <button type="button" data-p="pass" id="passBtn" hidden>Password</button>
     <button type="button" data-p="notes" id="notesBtn" hidden>Notes</button>
     <button type="button" data-p="full">Full screen</button>
   </div>
@@ -189,7 +251,7 @@
 <main id="edit" hidden>
   <div class="ebar">
     <h1>Pre-show and post-show</h1>
-    <div><span id="saved" role="status" aria-live="polite"></span><button type="button" class="eb solid" data-act="done">Back to the start</button></div>
+    <div><span id="saved" role="status" aria-live="polite"></span><a class="eb" href="/game#control" style="display:inline-flex;align-items:center;text-decoration:none">Quiz controls</a><button type="button" class="eb solid" data-act="done">Back to the start</button></div>
   </div>
   <div id="secs"></div>
   <input type="file" id="pick" accept="image/*" multiple hidden>
@@ -200,7 +262,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PARTS = { pre: 'Pre-show', post: 'Post-show' };
-  const KINDS = { slide: 'Words and pictures', people: 'People', title: 'Opening' };
+  const KINDS = { slide: 'Words and pictures', people: 'People', title: 'Opening', quiz: 'Quiz' };
   const REEL_MS = 7000;
   let DECK = { slides: [], at: '' }, SHOW = null, KEY = '';
   try { KEY = sessionStorage.getItem('abouna-host') || ''; } catch (e) {}
@@ -214,10 +276,15 @@
     SHOW = j.show || null;
   }
   const of = (part) => DECK.slides.filter((s) => s.part === part);
+  // People slides in a row under one title are one screen: Thank you, Cast then Crew.
+  const joins = (list, i) => i > 0 && list[i].kind === 'people' && list[i - 1].kind === 'people' && list[i - 1].title === list[i].title;
+  const seq = (part) => of(part).filter((s, i, list) => !joins(list, i));
+  function groupOf(s) { const list = of(s.part), out = [s]; for (let i = list.indexOf(s) + 1; i < list.length && joins(list, i); i++) out.push(list[i]); return out; }
+  function seqIndex(s) { const list = of(s.part); let i = list.indexOf(s); while (joins(list, i)) i--; return seq(s.part).indexOf(list[i]); }
 
   /* ---------- the start ---------- */
   function start() {
-    stopReel();
+    stopReel(); onId = ''; clearTimeout(rankTimer);
     document.body.classList.remove('paper');
     $('player').hidden = true; $('edit').hidden = true; $('start').hidden = false;
     $('stLabel').textContent = SHOW ? (SHOW.tonight ? 'Tonight' : 'Next screening') : '';
@@ -226,14 +293,16 @@
   }
 
   /* ---------- the player ---------- */
-  let P = { part: 'pre', i: 0, page: 0 }, reel = null, idle = null;
-  const perPage = () => (innerWidth >= 760 ? 10 : 6);
-  const pagesOf = (s) => (s.kind === 'people' ? Math.max(1, Math.ceil(s.pics.length / perPage())) : 1);
-  const initials = (n) => String(n || '').trim().split(/\s+/).map((w) => w[0] || '').slice(0, 2).join('').toUpperCase();
+  let P = { part: 'pre', i: 0, page: 0 }, reel = null, idle = null, showMode = false, onId = '';
+  const picsOf = (s) => s.pics.filter((p) => p.src);
+  const isReel = (s) => s.kind === 'slide' && picsOf(s).length > 1;
+  // A slide of many pictures is a page a picture.
+  const pagesOf = (s) => (isReel(s) ? picsOf(s).length : 1);
   const linkWord = (u) => (/vimeo\.com/i.test(u) ? 'Open Vimeo' : /youtu/i.test(u) ? 'Open YouTube' : 'Open the link');
+  const cur = () => seq(P.part)[P.i];
 
   function slideHtml(s, page) {
-    const pics = s.pics.filter((p) => p.src);
+    const pics = picsOf(s);
     const link = s.link ? '<a class="open" href="' + esc(s.link) + '" target="_blank" rel="noopener">' + linkWord(s.link) + '</a>' : '';
     // {city} is the screening's area, kept on one line with a suffix such as -y.
     const city = (t) => esc(t).replace(/\{city\}(-[a-z]+)?/gi, (m, suf) => '<span style="white-space:nowrap">' + esc(SHOW && SHOW.area ? SHOW.area : 'this city') + (suf || '') + '</span>');
@@ -243,67 +312,241 @@
       const where = SHOW && s.part === 'pre' ? '<p class="label">' + esc([SHOW.city, SHOW.when].filter(Boolean).join(' · ')) + '</p>' : '';
       return '<section class="s title" style="--pic:url(&quot;' + esc(pics[0] ? pics[0].src : '/redwoods.jpg') + '&quot;)"><div class="t">' + where + title + line + '</div></section>';
     }
+    // Names only for now. The pictures stay in the deck.
     if (s.kind === 'people') {
-      const n = perPage(), list = s.pics.slice(page * n, page * n + n);
-      const hd = '<section class="s people"><div class="hd">' + title + (s.line ? '<p class="label">' + esc(s.line) + '</p>' : '') + '</div>';
-      if (!list.some((p) => p.src)) return hd + '<div class="credits">' + list.map((p) => '<p>' + esc(p.name) + (p.sub ? '<span>' + esc(p.sub) + '</span>' : '') + '</p>').join('') + '</div></section>';
-      return hd + '<div class="faces">'
-        + list.map((p) => '<div class="face">' + (p.src ? '<img src="' + esc(p.src) + '" alt="">' : '') + '<b>' + esc(p.name) + '</b>' + (p.sub ? '<span>' + esc(p.sub) + '</span>' : '') + '</div>').join('')
+      return '<section class="s people"><div class="hd">' + title + '</div><div class="names">'
+        + groupOf(s).map((g) => (g.line ? '<p class="label">' + esc(g.line) + '</p>' : '') + g.pics.filter((p) => p.name).map((p) => '<p>' + esc(p.name) + '</p>').join('')).join('')
         + '</div></section>';
     }
-    if (pics.length > 1) return '<section class="s reel">' + title + '<div class="frame"><img id="ra" src="' + esc(pics[0].src) + '" alt=""><img id="rb" class="out" alt=""></div><p class="cap" id="rcap">' + esc(pics[0].name) + '</p></section>';
+    if (pics.length > 1) {
+      const n = Math.min(page, pics.length - 1);
+      return '<section class="s reel' + (showMode ? ' show' : '') + '">' + title + '<div class="frame"><img id="ra" src="' + esc(pics[n].src) + '" alt=""><img id="rb" class="out" alt=""></div><p class="cap" id="rcap">' + esc(pics[n].name) + '</p>'
+        + '<div class="strip" id="strip">' + pics.map((p, i) => '<button type="button" data-pic="' + i + '"' + (i === n ? ' class="now"' : '') + ' aria-label="Picture ' + (i + 1) + '"><img loading="lazy" src="' + esc(p.src) + '" alt=""></button>').join('') + '</div></section>';
+    }
     if (pics.length === 1) return '<section class="s split"><div class="t">' + title + line + link + '</div><div class="pic"><img' + (/\.svg($|\?)/i.test(pics[0].src) ? ' class="flat"' : '') + ' src="' + esc(pics[0].src) + '" alt="' + esc(pics[0].name) + '"></div></section>';
     return '<section class="s words"><div class="t">' + title + line + link + '</div></section>';
   }
 
+  // One picture of a slide of many, put in place of the one showing. The slideshow fades; the strip does not.
+  function showPic(s, n) {
+    const pics = picsOf(s), a = $('ra'), b = $('rb');
+    if (!a || !b || !pics[n]) return;
+    const was = a.classList.contains('out') ? b : a, next = was === a ? b : a;
+    document.querySelectorAll('#strip button').forEach((t, i) => t.classList.toggle('now', i === n));
+    const t = document.querySelector('#strip .now');
+    if (t && !showMode) t.scrollIntoView({ inline: 'center', block: 'nearest' });
+    $('rcap').textContent = pics[n].name;
+    if (was.getAttribute('src') === pics[n].src) return;
+    const swap = () => { next.classList.remove('out'); was.classList.add('out'); };
+    next.onload = swap;
+    if (next.getAttribute('src') === pics[n].src && next.complete) swap(); else next.src = pics[n].src;
+  }
   function stopReel() { if (reel) { clearInterval(reel); reel = null; } }
   function startReel(s) {
-    const pics = s.pics.filter((p) => p.src);
-    if (s.kind !== 'slide' || pics.length < 2) return;
-    let n = 0, front = 'ra';
-    reel = setInterval(() => {
-      n = (n + 1) % pics.length;
-      const next = $(front === 'ra' ? 'rb' : 'ra'), was = $(front);
-      if (!next || !was) return stopReel();
-      next.onload = () => { next.classList.remove('out'); was.classList.add('out'); $('rcap').textContent = pics[n].name; };
-      next.src = pics[n].src;
-      front = next.id;
-    }, REEL_MS);
+    if (!showMode || !isReel(s)) return;
+    reel = setInterval(() => { P.page = (P.page + 1) % picsOf(s).length; showPic(s, P.page); }, REEL_MS);
   }
+  function toggleMode() { showMode = !showMode; draw(); }
+
+  /* ---------- the quiz, inside the pre-show ---------- */
+  // (Andrew, 2026-12-04: "can we build the game into the preshow".) The quiz slide and his five questions to the room
+  // run the game /play and /game run, through api/game.js, and the drawing is /game's. Every button needs the
+  // password; without it the quiz slide only shows what the room may see. One of his questions is a slide whose
+  // title is that question, word for word.
+  const LETTERS = 'ABCD';
+  let G = null, goff = 0, gdrawn = '', pdrawn = '', gbusy = false, gerr = '', rankTimer = null, arrived = '', panelOpen = false, gateThen = null;
+  const askIdx = (s) => (G && G.admin && s && s.kind === 'slide' ? G.askRaw.indexOf(s.title) : -1);
+  const live = (s) => (s && s.kind === 'quiz' ? 'quiz' : askIdx(s) >= 0 ? 'ask' : '');
+  const gleft = () => (G && G.ends ? Math.max(0, G.ends - (Date.now() + goff)) : 0);
+  const gphase = () => (G.mode === 'quiz' && G.phase === 'open' && gleft() <= 0 ? 'locked' : G.phase);
+
+  async function gload() {
+    const s = cur(), top = s && s.kind === 'quiz' && G && G.mode === 'top';
+    const r = await fetch(KEY ? '/api/game?host=1' + (top ? '&top=1' : '') : '/api/game', KEY ? { headers: { 'x-abouna-key': KEY }, cache: 'no-store' } : {});
+    const j = await r.json().catch(() => null);
+    if (r.ok && j && (j.admin || !KEY)) gtake(j);
+  }
+  function gtake(j) {
+    goff = j.now - Date.now();
+    G = { ...j, preview: j.preview || (G && G.preview) || [] };
+    if ($('player').hidden) return;
+    const s = cur();
+    if (!live(s)) return;
+    arrive(s); drawLive(); drawBar();
+  }
+  async function gact(a, more) {
+    if (gbusy) return null;
+    gbusy = true;
+    try {
+      const r = await fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, act: a, ...(more || {}) }) });
+      const j = await r.json().catch(() => null);
+      gerr = r.ok ? '' : (j && j.error) || 'That did not work.';
+      if (r.ok && j) gtake(j); else drawBar();
+      return r.ok ? j : null;
+    } catch (e) { gerr = 'No signal. Try again.'; drawBar(); return null; }
+    finally { gbusy = false; }
+  }
+  // Coming onto one of his questions with the phones on puts that question on the phones. Once a visit.
+  function arrive(s) {
+    if (!G.admin || !G.on || arrived === s.id) return;
+    arrived = s.id;
+    const n = askIdx(s);
+    if (s.kind === 'quiz') { if (G.mode === 'ask') setTimeout(() => gact('lobby'), 0); }
+    else if (!(G.mode === 'ask' && G.n === n)) setTimeout(() => gact('ask', { n }), 0);
+  }
+  // The quiz slide in order: the phones on, each question (open, stopped, answer), the top 10. Then the next slide.
+  function qNext() {
+    if (!G.on) return ['on', {}, 'Turn the quiz on'];
+    if (G.mode === 'top') return null;
+    if (G.mode !== 'quiz') return ['open', { n: 0 }, 'Start question 1'];
+    const p = gphase();
+    if (p === 'open') return ['lock', {}, 'Stop the clock'];
+    if (p === 'locked') return ['reveal', { n: G.n }, 'Show the answer'];
+    return G.n < G.total - 1 ? ['open', { n: G.n + 1 }, 'Start question ' + (G.n + 2)] : ['top', {}, 'Show the top 10'];
+  }
+  function qBack() {
+    if (!G.on) return null;
+    if (G.mode === 'top') return ['reveal', { n: G.total - 1 }, 'Back to answer ' + G.total];
+    if (G.mode !== 'quiz') return null;
+    if (gphase() === 'reveal') return ['locked', { n: G.n }, 'Hide the answer'];
+    return G.n > 0 ? ['reveal', { n: G.n - 1 }, 'Back to answer ' + G.n] : ['lobby', {}, 'Back to the start'];
+  }
+  function liveHtml(s) {
+    if (s.kind !== 'quiz') {
+      if (!(G.on && G.mode === 'ask' && G.n === askIdx(s))) return slideHtml(s, 0);
+      return '<section class="s ask"><h2>' + esc(G.q.text) + '</h2><p class="label">watchabouna.com/play</p><div class="said">' + (G.shown || []).map((t) => '<p>' + esc(t) + '</p>').join('') + '</div></section>';
+    }
+    if (!G || !G.on) return '<section class="s words"><div class="t"><h2>' + esc((G && G.title) || s.title) + '</h2></div></section>';
+    if (G.mode === 'quiz') {
+      const shown = gphase() === 'reveal', total = shown ? Math.max(1, G.counts.reduce((a, b) => a + b, 0)) : 1;
+      return '<section class="s quiz"><div class="hd"><p class="label">Question ' + (G.n + 1) + ' of ' + G.total + '<span id="in"></span></p><p class="clock" id="clock"></p></div>'
+        + '<h2>' + esc(G.q.text) + '</h2><div class="os">'
+        + G.q.options.map((o, i) => '<div class="o' + (shown && i === G.correct ? ' right' : '') + '"><span class="fill" data-w="' + (shown ? Math.round(100 * G.counts[i] / total) : 0) + '"></span><span class="k">' + LETTERS[i] + '</span><span class="w">' + esc(o) + '</span><span class="n">' + (shown ? G.counts[i] : '') + '</span></div>').join('')
+        + '</div><p class="why">' + (shown ? esc(G.explain) : '') + '</p></section>';
+    }
+    if (G.mode === 'top') {
+      // Equal scores share a place, and everyone level at the top is a winner.
+      const list = G.top || [], best = list.length ? list[0].score : 0;
+      const place = (t) => 1 + list.filter((x) => x.score > t.score).length;
+      return '<section class="s top"><h2>Top 10</h2><ol class="rank">' + list.map((t) => '<li class="' + (t.score === best ? 'first' : '') + '"><span class="r">' + place(t) + '</span><span>' + esc(t.name) + '</span><span class="sc">' + t.score + ' of ' + G.total + '</span></li>').join('') + '</ol></section>';
+    }
+    return '<section class="s words"><div class="t">' + (G.show ? '<p class="label">' + esc(G.show.city + ' · ' + G.show.when) + '</p>' : '')
+      + '<h2>' + esc(G.title) + '</h2><p class="url">watchabouna.com/play</p><p class="label" id="in"></p></div></section>';
+  }
+  // The names come up one at a time, tenth first, and the winner after a breath.
+  function runRank() {
+    clearTimeout(rankTimer);
+    const rows = Array.from(document.querySelectorAll('.rank li')).reverse();
+    let i = 0;
+    const step = () => {
+      if (!rows[i]) return;
+      rows[i].classList.add('in'); i++;
+      const wait = rows[i] && rows[i].classList.contains('first') && !rows[i - 1].classList.contains('first');
+      rankTimer = setTimeout(step, wait ? 2400 : 1000);
+    };
+    rankTimer = setTimeout(step, 700);
+  }
+  function drawLive() {
+    const s = cur();
+    if (!s || !live(s)) return;
+    const sig = JSON.stringify([s.id, G && [G.on, G.mode, G.n, G.mode === 'quiz' ? gphase() : '', G.top, G.shown, G.counts]]);
+    if (sig !== gdrawn) {
+      gdrawn = sig;
+      $('slide').innerHTML = liveHtml(s);
+      requestAnimationFrame(() => document.querySelectorAll('.o .fill').forEach((f) => { f.style.width = f.dataset.w + '%'; }));
+      if (s.kind === 'quiz' && G && G.on && G.mode === 'top') runRank(); else clearTimeout(rankTimer);
+    }
+    const n = $('in');
+    if (n && G && s.kind === 'quiz' && G.players !== undefined) n.textContent = G.mode === 'quiz' ? ' · ' + (G.answered || 0) + ' of ' + G.players + ' answered' : G.players + (G.players === 1 ? ' player' : ' players');
+    const c = $('clock');
+    if (c && G && G.mode === 'quiz') { const p = gphase(); c.textContent = p === 'open' ? Math.ceil(gleft() / 1000) : p === 'locked' ? '0' : ''; }
+    drawPanel();
+  }
+  function drawPanel() {
+    if ($('panel').hidden || !G) return;
+    const html = G.mode === 'top'
+      ? (G.preview || []).map((t) => '<div><span>' + esc(t.name) + ', ' + t.score + ' of ' + G.total + '</span><button type="button" data-g="drop" data-pid="' + esc(t.p) + '">Take off the list</button></div>').join('')
+      : (G.answers || []).map((a) => { const up = (G.shown || []).includes(a.text); return '<div><span>' + esc(a.text) + '</span><button type="button" data-g="show" data-text="' + esc(a.text) + '"' + (up ? ' class="on"' : '') + '>' + (up ? 'Take off the screen' : 'Put on the screen') + '</button></div>'; }).join('');
+    if (html !== pdrawn) { pdrawn = html; $('panel').innerHTML = html; }
+  }
+  // The bar under the slide: what this slide can do, and what Next and Back will do on the quiz.
+  function drawBar() {
+    const s = cur();
+    if (!s) return;
+    const lv = live(s), host = !!(G && G.admin), reelNow = isReel(s);
+    $('skipBtn').hidden = !reelNow; $('modeBtn').hidden = !reelNow;
+    $('modeBtn').textContent = showMode ? 'Film strip' : 'Slideshow';
+    $('passBtn').hidden = !(s.kind === 'quiz' && !KEY);
+    $('phonesBtn').hidden = !(lv && host);
+    $('phonesBtn').textContent = 'Turn phones ' + (host && G.on ? 'off' : 'on');
+    const sel = $('secsSel');
+    sel.hidden = !(lv === 'quiz' && host);
+    if (!sel.hidden) {
+      const want = G.choices.join();
+      if (sel.dataset.c !== want) { sel.dataset.c = want; sel.innerHTML = G.choices.map((c) => '<option value="' + c + '">' + c + ' seconds</option>').join(''); }
+      if (document.activeElement !== sel) sel.value = String(G.secs);
+    }
+    const nx = lv === 'quiz' && host ? qNext() : null, bk = lv === 'quiz' && host ? qBack() : null;
+    $('nextBtn').textContent = nx ? nx[2] : 'Next';
+    $('backBtn').textContent = bk ? bk[2] : 'Back';
+    const names = lv === 'quiz' && host && G.on && G.mode === 'top', ans = lv === 'ask' && host && G.on && G.mode === 'ask' && G.n === askIdx(s);
+    $('panelBtn').hidden = !(names || ans);
+    $('panelBtn').textContent = names ? 'Names' : 'Answers, ' + ((G && G.answers) || []).length;
+    if (!(names || ans)) panelOpen = false;
+    $('panel').hidden = !panelOpen;
+    $('count').textContent = gerr || PARTS[P.part] + ', ' + (P.i + 1) + ' of ' + seq(P.part).length;
+    drawPanel();
+  }
+  function phones() { if (G && G.admin) { arrived = ''; gact(G.on ? 'off' : 'on'); } }
+  function togglePanel() { panelOpen = !panelOpen; pdrawn = ''; drawBar(); }
+  function pass() { gateThen = { part: P.part, i: P.i }; start(); $('gate').hidden = false; $('gate').k.focus(); }
 
   function draw() {
     stopReel();
-    const list = of(P.part);
+    const list = seq(P.part);
     if (!list.length) return start();
     P.i = Math.max(0, Math.min(P.i, list.length - 1));
     const s = list[P.i];
+    if (s.id !== onId) { showMode = false; arrived = ''; panelOpen = false; gerr = ''; clearTimeout(rankTimer); }
     P.page = Math.max(0, Math.min(P.page, pagesOf(s) - 1));
-    $('slide').innerHTML = slideHtml(s, P.page);
-    $('count').textContent = PARTS[P.part] + ', ' + (P.i + 1) + ' of ' + list.length;
+    const strip = document.querySelector('#slide .s.reel');
+    if (live(s)) { gdrawn = ''; if (G) arrive(s); drawLive(); }
+    else if (isReel(s) && onId === s.id && strip && strip.classList.contains('show') === showMode) showPic(s, P.page);
+    else $('slide').innerHTML = slideHtml(s, P.page);
+    onId = s.id;
     $('notes').textContent = s.notes || '';
     $('notesBtn').hidden = !KEY;
     if (!s.notes) $('notes').hidden = true;
     startReel(s);
+    drawBar();
     const after = list[P.i + 1];
-    if (after) after.pics.slice(0, s.kind === 'people' ? 10 : 2).forEach((p) => { if (p.src) new Image().src = p.src; });
+    if (after) picsOf(after).slice(0, 2).forEach((p) => { new Image().src = p.src; });
     history.replaceState(null, '', '#' + P.part + '/' + (P.i + 1));
   }
   function play(part, i) {
-    P = { part, i: i || 0, page: 0 };
+    P = { part, i: i || 0, page: 0 }; onId = '';
     document.body.classList.remove('paper');
     $('start').hidden = true; $('edit').hidden = true; $('player').hidden = false; $('notes').hidden = true;
     draw(); wake();
+    if (KEY && !(G && G.admin)) gload().catch(() => {});
   }
-  function next() {
-    const list = of(P.part), s = list[P.i];
-    if (s && P.page < pagesOf(s) - 1) { P.page++; return draw(); }
+  function onward() {
+    const list = seq(P.part);
     if (P.i >= list.length - 1) { start(); (P.part === 'pre' ? $('goPost') : $('goPre')).focus(); return; }
     P.i++; P.page = 0; draw();
   }
+  function next() {
+    const s = cur();
+    if (s && s.kind === 'quiz' && G && G.admin) { const st = qNext(); if (st) return gact(st[0], st[1]); }
+    if (s && P.page < pagesOf(s) - 1) { P.page++; return draw(); }
+    onward();
+  }
   function back() {
+    const s = cur();
+    if (s && s.kind === 'quiz' && G && G.admin) { const st = qBack(); if (st) return gact(st[0], st[1]); }
     if (P.page > 0) { P.page--; return draw(); }
     if (P.i === 0) return;
-    P.i--; P.page = pagesOf(of(P.part)[P.i]) - 1; draw();
+    P.i--; P.page = pagesOf(seq(P.part)[P.i]) - 1; draw();
   }
   function full() {
     const d = document.documentElement;
@@ -320,12 +563,16 @@
   $('player').addEventListener('mousemove', wake);
   $('player').addEventListener('click', (e) => {
     const b = e.target.closest('[data-p]');
-    if (b) { ({ exit: start, back, next, notes: toggleNotes, full })[b.dataset.p](); return wake(); }
-    if (e.target.closest('a, #notes')) return;
+    if (b) { ({ exit: start, back, next, notes: toggleNotes, full, skip: onward, mode: toggleMode, phones, panel: togglePanel, pass })[b.dataset.p](); return wake(); }
+    const g = e.target.closest('[data-g]');
+    if (g) { if (g.dataset.g === 'drop') gact('drop', { p: g.dataset.pid }); else gact('show', { text: g.dataset.text }); return; }
+    const t = e.target.closest('[data-pic]');
+    if (t) { P.page = Number(t.dataset.pic); return draw(); }
+    if (e.target.closest('a, #notes, #panel, #bar, .strip')) return;
     if (e.clientX < innerWidth * 0.25) back(); else next();
   });
   document.addEventListener('keydown', (e) => {
-    if ($('player').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ($('player').hidden || e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'SELECT') return;
     const k = e.key;
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); next(); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); back(); }
@@ -334,6 +581,13 @@
     else if (k === 'f' || k === 'F') full();
   });
   addEventListener('resize', () => { if (!$('player').hidden) draw(); });
+  $('secsSel').addEventListener('change', (e) => { gact('secs', { n: Number(e.target.value) }); e.target.blur(); });
+  // The game is asked about only while a slide needs it; the clock and the bar are kept up five times a second.
+  setInterval(() => {
+    const s = $('player').hidden ? null : cur();
+    if (s && (s.kind === 'quiz' || (KEY && (!(G && G.admin) || askIdx(s) >= 0)))) gload().catch(() => {});
+  }, 1200);
+  setInterval(() => { if (!$('player').hidden && G && live(cur())) { drawLive(); drawBar(); } }, 200);
 
   $('goPre').addEventListener('click', () => { full(); play('pre', 0); });
   $('goPost').addEventListener('click', () => { full(); play('post', 0); });
@@ -361,7 +615,7 @@
       + '<label>Under the title, on the screen<textarea rows="1" data-i="' + i + '" data-f="line">' + esc(s.line) + '</textarea></label></div>'
       + (s.kind === 'slide' ? '<label>Link, a button on the slide<input data-i="' + i + '" data-f="link" value="' + esc(s.link) + '" placeholder="https://vimeo.com/..." inputmode="url"></label>' : '')
       + '<label>Notes, only you see these<textarea rows="' + Math.max(2, Math.min(10, Math.ceil((s.notes || '').length / 110))) + '" data-i="' + i + '" data-f="notes">' + esc(s.notes) + '</textarea></label>'
-      + '<div class="pics"><p>' + (people ? 'People, ten to a screen' : s.kind === 'title' ? 'Picture behind the words. The redwoods when there is none.' : 'Pictures. One sits beside the words; more than one play in turn.') + '</p>' + rows
+      + '<div class="pics"><p>' + (people ? 'Names. Only the names are on the screen for now; the pictures are kept.' : s.kind === 'title' ? 'Picture behind the words. The redwoods when there is none.' : 'Pictures. One sits beside the words; more than one play in turn.') + '</p>' + rows
       + '<div class="padd"><button type="button" class="eb" data-act="addpics" data-i="' + i + '">Add pictures</button>' + (people ? '<button type="button" class="eb" data-act="addname" data-i="' + i + '">Add a name</button>' : '') + '</div></div></div>';
   }
   function drawEdit() {
@@ -417,7 +671,7 @@
     const act = b.dataset.act, i = Number(b.dataset.i), j = Number(b.dataset.j), s = DECK.slides[i];
     if (act === 'done') return start();
     if (act === 'playpart') return play(b.dataset.part, 0);
-    if (act === 'play') return play(s.part, of(s.part).indexOf(s));
+    if (act === 'play') return play(s.part, seqIndex(s));
     if (act === 'addpics') { target = { id: s.id, j: -1 }; return $('pick').click(); }
     if (act === 'pic') { target = { id: s.id, j }; $('pick').multiple = false; $('pick').click(); $('pick').multiple = true; return; }
     if (act === 'add') {
@@ -496,6 +750,8 @@
     KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}
     DECK = { slides: j.slides || [], at: j.at || '' };
     $('say').textContent = ''; $('gate').hidden = true; e.target.reset();
+    G = null;
+    if (gateThen) { const t = gateThen; gateThen = null; return play(t.part, t.i); }
     edit();
   });
 

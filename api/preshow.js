@@ -3,7 +3,7 @@
 // modify things ... then I want the post show as well ... make each one a pretty slide that I would put on the screen").
 //
 // The deck is one row, 'abouna-preshow': { slides, at }. A slide is
-//   { id, part: 'pre' | 'post', kind: 'title' | 'slide' | 'people', title, line, notes, link, pics: [{ src, name, sub }] }
+//   { id, part: 'pre' | 'post', kind: 'title' | 'slide' | 'people' | 'quiz', title, line, notes, link, pics: [{ src, name, sub }] }
 // {city} in a title or line is the screening's area on the screen (show.area: the screening's `area`, else the name in
 // brackets after its city, as in Natick, MA (Boston), else its city without the state). title and line are what the room sees; notes are his and never leave without the password. Before the first
 // save the deck is api/_preshow-seed.js, made from The Show on Slate.
@@ -19,11 +19,24 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { SCREENINGS } from './_screenings.js';
 import { SEED } from './_preshow-seed.js';
+import { TITLE } from './_game.js';
 
 const KEY = 'abouna-preshow';
 const BUCKET = 'abouna-kit';
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const DAY = 24 * 60 * 60 * 1000;
+// The quiz became a kind of slide on 2026-12-04 (Andrew: "can we build the game into the preshow"). A deck last saved
+// before that has none, so one is read in after his Coptic survey slide until he saves the deck again. His city
+// quiz and Coptic survey slides are other things (his notes on each) and stay as they are.
+const QUIZ_SINCE = '2026-12-04T08:00:00.000Z';
+const QUIZ_SLIDE = { id: 'coptic-quiz', part: 'pre', kind: 'quiz', title: TITLE, line: '', notes: '', link: '', pics: [] };
+function withQuiz(slides, at) {
+  if (String(at || '') >= QUIZ_SINCE || slides.some((s) => s.kind === 'quiz')) return slides;
+  const i = slides.findIndex((s) => s.id === 'survey'), last = slides.map((s) => s.part).lastIndexOf('pre');
+  const out = slides.slice();
+  out.splice((i >= 0 ? i : last) + 1, 0, QUIZ_SLIDE);
+  return out;
+}
 
 function sb(path, init = {}) {
   return fetch(process.env.SUPABASE_URL + path, {
@@ -63,7 +76,7 @@ function clean(list) {
     return {
       id,
       part: s.part === 'post' ? 'post' : 'pre',
-      kind: s.kind === 'title' || s.kind === 'people' ? s.kind : 'slide',
+      kind: s.kind === 'title' || s.kind === 'people' || s.kind === 'quiz' ? s.kind : 'slide',
       title: str(s.title, 200),
       line: str(s.line, 600),
       notes: str(s.notes, 20000),
@@ -97,7 +110,7 @@ export default async function handler(req, res) {
       const k = String((req.headers || {})['x-abouna-key'] || '');
       if (k && !admin(k)) return send(res, 401, { error: 'Not it.' });
       const d = await row();
-      const slides = clean(d ? d.slides : SEED);
+      const slides = withQuiz(clean(d ? d.slides : SEED), d ? d.at : '');
       return send(res, 200, { slides: k ? slides : slides.map((s) => ({ ...s, notes: '' })), at: d ? d.at : '', admin: !!k, show: showNow(Date.now()) });
     }
     if (req.method === 'POST') {
