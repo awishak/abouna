@@ -27,6 +27,10 @@
       "destination": "/api/vid?t=:t"
     },
     {
+      "source": "/send/santa-clara",
+      "destination": "/send-santa-clara.html"
+    },
+    {
       "source": "/tonight/santa-clara",
       "destination": "/tonight-santa-clara.html"
     },
