@@ -39,6 +39,7 @@
   <p class="label" id="scWhen"></p>
   <h2 id="scCity"></h2>
   <div class="sc">
+    <a class="sc1 main" id="scPlay" href="/play" hidden><span class="big">Quiz</span><span class="go" aria-hidden="true">→</span></a>
     <a class="sc1 main" href="/drop"><span class="big">Dropbox</span><span class="line">Images, ideas, and more.</span><span class="go" aria-hidden="true">→</span></a>
     <a class="sc1" id="scSupport" href="#" target="_blank" rel="noopener" hidden><span class="big">Support</span><span class="go" aria-hidden="true">→</span></a>
     <a class="sc1" href="#site"><span class="big">Info</span><span class="go" aria-hidden="true">↓</span></a>
@@ -53,6 +54,13 @@
     if(j.show){document.getElementById('scWhen').textContent=j.show.when;document.getElementById('scCity').textContent=j.show.city}
     if(j.support){var a=document.getElementById('scSupport');a.href=j.support;a.hidden=false}
     el.hidden=false;
+  }).catch(function(){});
+  // The quiz (2026-12-03): its button is on the card only while he has the quiz turned on at /game, and it brings
+  // the card up with it on a night the card would not otherwise show.
+  fetch('/api/game',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.on)return;
+    document.getElementById('scPlay').hidden=false;
+    document.getElementById('showcard').hidden=false;
   }).catch(function(){});
 })();
 </script>

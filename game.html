@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz | ABOUNA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* watchabouna.com/game (2026-12-03): the quiz, his side of it. Two views behind the /preshow password.
+     The screen is what the room sees, drawn the way /preshow draws a slide: the dark stage, the film's serif, the
+     same bar of controls under it. The controls (#control) are /preshow's editor: paper, the same buttons and cards,
+     for his phone or a second window. Both press the same buttons on api/game.js, so either can run the night.
+     The screen shows counts and never a name, except the ten on the top 10. */
+  :root { --stage: #0f0d0c; --ink: #f6f2ec; --rule: #2b2622; --sage: #b5cbb0;
+    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --strong: #e3ded8; --accent: #7a5c1e; --late: #c81e1e;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  p, h1, h2, h3, ol { margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; border-radius: 8px; }
+
+  /* The door */
+  #door { min-height: 100%; display: grid; place-items: center; padding: 32px 24px; position: relative; overflow: hidden; }
+  #door::before { content: ""; position: absolute; inset: 0; background: url('/redwoods.jpg') center / cover; opacity: 0.22; }
+  .st { position: relative; display: grid; gap: 32px; justify-items: center; text-align: center; width: min(100%, 720px); }
+  .label { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 2.4vw, 40px); color: var(--ink); }
+  .st h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(64px, 13vw, 168px); line-height: 0.9; letter-spacing: 0.04em; }
+  .gate { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .gate input { font: inherit; font-size: 18px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ink); background: var(--stage); color: var(--ink); width: 220px; }
+  .gate button { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--stage); font-weight: 600; }
+  .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--ink); font-size: 18px; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; }
+  .say { color: var(--ink); font-size: 18px; }
+  .say:empty { display: none; }
+
+  /* The screen */
+  #screen { position: fixed; inset: 0; background: var(--stage); overflow: hidden; }
+  #screen.idle { cursor: none; }
+  .s { position: absolute; inset: 0; padding: 6vh 6vw 9vh; display: grid; }
+  .s h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(40px, 7vw, 124px); line-height: 1; text-wrap: balance; }
+  .s .line { font-size: clamp(20px, 2.5vw, 44px); line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+  .s.words { place-items: center; text-align: center; }
+  .s.words .t { display: grid; gap: 4vh; justify-items: center; max-width: 86vw; }
+  .s.words .url { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 6vw, 104px); line-height: 1; padding: 0.25em 0.5em; background: var(--ink); color: var(--stage); border-radius: 4px; }
+  /* A question: the count and the clock above, the question, four answers two by two. */
+  .s.quiz { grid-template-rows: auto auto 1fr auto; gap: 2.4vh; padding-top: 4vh; }
+  .s.quiz .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 3vw; }
+  .s.quiz .clock { font-family: var(--serif); font-weight: 600; font-size: clamp(44px, min(7vw, 11vh), 124px); line-height: 0.8; font-variant-numeric: lining-nums tabular-nums; }
+  .s.quiz h2 { font-size: clamp(26px, min(3.7vw, 6.4vh), 68px); line-height: 1.08; text-wrap: pretty; }
+  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; align-content: center; min-height: 0; }
+  .o { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1.4vw; align-items: center; padding: 1.8vh 1.8vw; border: 1px solid var(--ink); border-radius: 4px; font-size: clamp(18px, min(2.3vw, 3.9vh), 42px); line-height: 1.2; overflow: hidden; }
+  .o .k { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.3em; line-height: 1; }
+  .o .n { font-family: var(--serif); font-weight: 600; font-size: 1.3em; line-height: 1; font-variant-numeric: lining-nums tabular-nums; position: relative; }
+  .o .w { position: relative; }
+  .o .k { position: relative; }
+  .o .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(246,242,236,0.16); transition: width 0.9s cubic-bezier(.2,.8,.2,1); }
+  .o.right { background: var(--sage); border-color: var(--sage); color: var(--stage); }
+  .o.right .fill { background: rgba(15,13,12,0.14); }
+  .s.quiz .why { font-size: clamp(18px, min(2vw, 3.4vh), 36px); line-height: 1.3; min-height: 3.9em; text-wrap: pretty; }
+  /* The top 10: tenth first, the winner last and largest. */
+  .s.top { grid-template-rows: auto 1fr; gap: 2vh; }
+  .s.top h2 { font-size: clamp(36px, 4.6vw, 84px); }
+  .rank { list-style: none; display: grid; grid-auto-rows: 1fr; align-content: stretch; min-height: 0; }
+  .rank li { display: grid; grid-template-columns: 9vh 1fr auto; gap: 2vw; align-items: center; border-top: 1px solid var(--rule); font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 4.4vh, 60px); line-height: 1; opacity: 0; transform: translateY(3vh); }
+  .rank li.in { opacity: 1; transform: none; transition: opacity 0.5s, transform 0.6s cubic-bezier(.2,1.3,.4,1); }
+  .rank li .r { font-style: italic; font-weight: 500; font-size: clamp(22px, 4.4vh, 60px); }
+  .rank li .sc { font-variant-numeric: lining-nums tabular-nums; }
+  .rank li.first { color: var(--sage); font-size: clamp(30px, 6.2vh, 88px); }
+  .rank li.first.in { animation: win 1.1s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes win { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+  /* His questions to them: the question, then what he chose to put up. */
+  .s.ask { grid-template-rows: auto 1fr; gap: 4vh; }
+  .s.ask h2 { font-size: clamp(32px, 4.6vw, 84px); }
+  .said { display: grid; gap: 2.2vh; align-content: start; min-height: 0; }
+  .said p { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 3.2vw, 58px); line-height: 1.15; animation: up 0.5s ease-out both; }
+  @keyframes up { from { opacity: 0; transform: translateY(2vh); } to { opacity: 1; transform: none; } }
+
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgba(15,13,12,0.9)); transition: opacity 0.4s; }
+  #screen.idle #bar { opacity: 0; pointer-events: none; }
+  #bar button, #bar span { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; font-size: 18px; font-weight: 500; }
+  #bar button { border: 0; background: var(--stage); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  #bar span { color: var(--ink); }
+
+  /* The controls */
+  body.paper { background: var(--page); color: var(--pink); }
+  #control { max-width: 920px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 24px; }
+  #control :focus-visible { outline-color: var(--accent); }
+  .ebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 12px 0; border-bottom: 1px solid var(--strong); }
+  .ebar h1, #control h2 { font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .ebar div, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .eb { font-size: 18px; font-weight: 500; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); white-space: nowrap; }
+  .eb:hover { border-color: var(--accent); }
+  .eb.solid { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .eb.warn { color: var(--late); }
+  .eb.big { min-height: 64px; font-size: 22px; font-weight: 600; padding: 0 24px; flex: 1 1 200px; white-space: normal; }
+  .cardx { background: var(--card); border: 1px solid var(--strong); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+  .now { font-size: 22px; font-weight: 600; line-height: 1.3; }
+  .fact { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--sunk); border: 1px solid var(--strong); font-weight: 500; }
+  .list { display: grid; }
+  .li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--strong); }
+  .li:first-child { border-top: 0; }
+  .li.on { background: var(--sunk); margin: 0 -8px; padding: 10px 8px; border-radius: 8px; }
+  .li b { font-weight: 600; }
+  #err { color: var(--late); font-weight: 500; }
+  #err:empty { display: none; }
+  @media (max-width: 640px) { #control { padding: 16px 16px 64px; } .li { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .rank li, .rank li.in, .rank li.first.in, .said p, .o .fill, #bar { transition: none; animation: none; } .rank li.in { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<main id="door">
+  <div class="st">
+    <p class="label">Abouna</p>
+    <h1>QUIZ</h1>
+    <form class="gate" id="gate">
+      <input type="password" name="k" aria-label="Password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Open</button>
+    </form>
+    <a class="lnk" href="/preshow">Back to the pre-show</a>
+    <p class="say" id="say" role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<div id="screen" hidden>
+  <div id="slide"></div>
+  <div id="bar">
+    <button type="button" data-p="exit">Pre-show</button>
+    <button type="button" data-p="back">Back</button>
+    <span id="count"></span>
+    <button type="button" data-p="next">Next</button>
+    <button type="button" data-p="control">Controls</button>
+    <button type="button" data-p="full">Full screen</button>
+  </div>
+</div>
+
+<main id="control" hidden>
+  <div class="ebar">
+    <h1>Quiz</h1>
+    <div><a class="eb" href="/preshow">Back to the pre-show</a><button type="button" class="eb solid" data-act="screen">Open the screen</button></div>
+  </div>
+  <p id="err" role="status" aria-live="polite"></p>
+  <div id="cards"></div>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LETTERS = 'ABCD';
+  let KEY = '', S = null, off = 0, view = '', drawn = '', idle = null, rankTimer = null, busy = false;
+  try { KEY = sessionStorage.getItem('abouna-host') || ''; } catch (e) {}
+
+  /* ---------- the server ---------- */
+  async function load() {
+    const r = await fetch('/api/game' + (view === 'control' ? '?top=1' : ''), { headers: { 'x-abouna-key': KEY }, cache: 'no-store' });
+    if (r.status === 401) { KEY = ''; try { sessionStorage.removeItem('abouna-host'); } catch (e) {} return door(); }
+    const j = await r.json().catch(() => null);
+    if (r.ok && j) take(j);
+  }
+  function take(j) { off = j.now - Date.now(); S = { ...j, preview: j.preview || (S && S.preview) || [] }; draw(); }
+  async function act(a, more) {
+    if (busy) return;
+    busy = true;
+    try {
+      const r = await fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, act: a, ...(more || {}) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { $('err').textContent = j.error || 'That did not work.'; return null; }
+      $('err').textContent = '';
+      if (a !== 'export') take(j);
+      return j;
+    } catch (e) { $('err').textContent = 'No signal. Try again.'; return null; }
+    finally { busy = false; }
+  }
+  const left = () => (S && S.ends ? Math.max(0, S.ends - (Date.now() + off)) : 0);
+  const phase = () => (S.mode === 'quiz' && S.phase === 'open' && left() <= 0 ? 'locked' : S.phase);
+
+  /* ---------- one step forward, one step back ---------- */
+  // The night in order: the lobby, each question (open, stopped, answer), the top 10, then his questions to them.
+  function nextStep() {
+    if (!S.on) return ['on', {}, 'Turn the quiz on'];
+    if (S.mode === 'lobby') return ['open', { n: 0 }, 'Start question 1'];
+    if (S.mode === 'quiz') {
+      const p = phase();
+      if (p === 'open') return ['lock', {}, 'Stop the clock'];
+      if (p === 'locked') return ['reveal', { n: S.n }, 'Show the answer'];
+      return S.n < S.total - 1 ? ['open', { n: S.n + 1 }, 'Start question ' + (S.n + 2)] : ['top', {}, 'Show the top 10'];
+    }
+    if (S.mode === 'top') return ['ask', { n: 0 }, 'Ask them the first question'];
+    return S.n < S.asks - 1 ? ['ask', { n: S.n + 1 }, 'Ask the next question'] : null;
+  }
+  function backStep() {
+    if (!S.on || S.mode === 'lobby') return null;
+    if (S.mode === 'quiz') {
+      if (phase() === 'reveal') return ['locked', { n: S.n }, 'Hide the answer'];
+      return S.n > 0 ? ['reveal', { n: S.n - 1 }, 'Back to answer ' + S.n] : ['lobby', {}, 'Back to the start'];
+    }
+    if (S.mode === 'top') return ['reveal', { n: S.total - 1 }, 'Back to answer ' + S.total];
+    return S.n > 0 ? ['ask', { n: S.n - 1 }, 'Back a question'] : ['top', {}, 'Back to the top 10'];
+  }
+  const go = (step) => { if (step) act(step[0], step[1]); };
+  function where() {
+    if (!S.on) return 'Off';
+    if (S.mode === 'lobby') return 'Waiting to start';
+    if (S.mode === 'quiz') return 'Question ' + (S.n + 1) + ' of ' + S.total;
+    if (S.mode === 'top') return 'Top 10';
+    return 'Ask them, ' + (S.n + 1) + ' of ' + S.asks;
+  }
+
+  /* ---------- the screen ---------- */
+  function slideHtml() {
+    if (!S.on) return '<section class="s words"><div class="t"><h2>Quiz</h2><p class="line">Off</p></div></section>';
+    if (S.mode === 'lobby') {
+      return '<section class="s words"><div class="t">' + (S.show ? '<p class="label">' + esc(S.show.city + ' · ' + S.show.when) + '</p>' : '')
+        + '<h2>' + esc(S.title) + '</h2><p class="url">watchabouna.com/play</p><p class="label" id="in"></p></div></section>';
+    }
+    if (S.mode === 'quiz') {
+      const shown = phase() === 'reveal', total = shown ? Math.max(1, S.counts.reduce((a, b) => a + b, 0)) : 1;
+      return '<section class="s quiz"><div class="hd"><p class="label">Question ' + (S.n + 1) + ' of ' + S.total + '<span id="in"></span></p><p class="clock" id="clock"></p></div>'
+        + '<h2>' + esc(S.q.text) + '</h2><div class="os">'
+        + S.q.options.map((o, i) => '<div class="o' + (shown && i === S.correct ? ' right' : '') + '"><span class="fill" data-w="' + (shown ? Math.round(100 * S.counts[i] / total) : 0) + '"></span><span class="k">' + LETTERS[i] + '</span><span class="w">' + esc(o) + '</span><span class="n">' + (shown ? S.counts[i] : '') + '</span></div>').join('')
+        + '</div><p class="why">' + (shown ? esc(S.explain) : '') + '</p></section>';
+    }
+    if (S.mode === 'top') {
+      // Equal scores share a place, and everyone level at the top is a winner.
+      const list = S.top || [], best = list.length ? list[0].score : 0;
+      const place = (t) => 1 + list.filter((x) => x.score > t.score).length;
+      return '<section class="s top"><h2>Top 10</h2><ol class="rank">' + list.map((t) => '<li class="' + (t.score === best ? 'first' : '') + '"><span class="r">' + place(t) + '</span><span>' + esc(t.name) + '</span><span class="sc">' + t.score + ' of ' + S.total + '</span></li>').join('') + '</ol></section>';
+    }
+    return '<section class="s ask"><h2>' + esc(S.q.text) + '</h2><div class="said">' + (S.shown || []).map((t) => '<p>' + esc(t) + '</p>').join('') + '</div></section>';
+  }
+  // The names come up one at a time, tenth first, and the winner after a breath.
+  function runRank() {
+    clearTimeout(rankTimer);
+    const rows = Array.from(document.querySelectorAll('.rank li')).reverse();
+    let i = 0;
+    const step = () => {
+      if (!rows[i]) return;
+      rows[i].classList.add('in'); i++;
+      const wait = rows[i] && rows[i].classList.contains('first') && !rows[i - 1].classList.contains('first');
+      rankTimer = setTimeout(step, wait ? 2400 : 1000);
+    };
+    rankTimer = setTimeout(step, 700);
+  }
+  function drawScreen() {
+    const sig = JSON.stringify([S.on, S.mode, S.n, S.mode === 'quiz' ? phase() : '', S.top, S.shown, S.counts]);
+    if (sig !== drawn) {
+      drawn = sig;
+      $('slide').innerHTML = slideHtml();
+      requestAnimationFrame(() => document.querySelectorAll('.o .fill').forEach((f) => { f.style.width = f.dataset.w + '%'; }));
+      if (S.on && S.mode === 'top') runRank(); else clearTimeout(rankTimer);
+    }
+    $('count').textContent = where();
+    const n = $('in');
+    if (n && S.mode === 'lobby') n.textContent = (S.players || 0) + (S.players === 1 ? ' player' : ' players');
+    if (n && S.mode === 'quiz') n.textContent = S.answered === undefined ? '' : ' · ' + S.answered + ' of ' + (S.players || 0) + ' answered';
+    tick();
+  }
+  function tick() {
+    const c = $('clock');
+    if (!c || !S || S.mode !== 'quiz') return;
+    const p = phase();
+    c.textContent = p === 'open' ? Math.ceil(left() / 1000) : p === 'locked' ? '0' : '';
+    if (S.phase === 'open' && p === 'locked' && view === 'screen') drawScreen();
+  }
+  function full() {
+    const d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
+  }
+  function wake() {
+    $('screen').classList.remove('idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => $('screen').classList.add('idle'), 2500);
+  }
+  $('screen').addEventListener('mousemove', wake);
+  $('screen').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-p]');
+    if (!b) return;
+    ({ exit: () => { location.href = '/preshow'; }, back: () => go(backStep()), next: () => go(nextStep()), control: () => show('control'), full })[b.dataset.p]();
+    wake();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (view !== 'screen' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); go(nextStep()); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); go(backStep()); }
+    else if (k === 'Escape') location.href = '/preshow';
+    else if (k === 'c' || k === 'C') show('control');
+    else if (k === 'f' || k === 'F') full();
+  });
+
+  /* ---------- the controls ---------- */
+  function drawControl() {
+    const nx = nextStep(), bk = backStep();
+    const facts = ['<span class="fact">' + (S.players || 0) + (S.players === 1 ? ' player' : ' players') + '</span>'];
+    if (S.on && S.mode === 'quiz') {
+      facts.push('<span class="fact">' + (S.answered || 0) + ' answered</span>');
+      facts.push('<span class="fact" id="cclock"></span>');
+    }
+    const now = '<div class="cardx"><p class="now">' + esc(where()) + (S.on && S.mode !== 'lobby' && S.q ? ': ' + esc(S.q.text) : '') + '</p><div class="acts">' + facts.join('') + '</div>'
+      + '<div class="acts">' + (bk ? '<button type="button" class="eb big" data-act="back">' + esc(bk[2]) + '</button>' : '') + (nx ? '<button type="button" class="eb big solid" data-act="next">' + esc(nx[2]) + '</button>' : '') + '</div></div>';
+
+    const sw = '<div class="cardx"><h2>The Quiz button on watchabouna.com</h2><div class="acts"><span class="fact">' + (S.on ? 'On' : 'Off') + '</span>'
+      + '<button type="button" class="eb" data-act="' + (S.on ? 'off' : 'on') + '">Turn it ' + (S.on ? 'off' : 'on') + '</button>'
+      + (S.next ? '<span class="fact">' + esc(S.next.city) + '</span>' : '') + '</div></div>';
+
+    const clock = '<div class="cardx"><h2>Time limit</h2><div class="acts">' + (S.choices || []).map((c) => '<button type="button" class="eb' + (c === S.secs ? ' solid' : '') + '" data-act="secs" data-n="' + c + '">' + c + ' seconds</button>').join('') + '</div></div>';
+
+    const qs = '<div class="cardx"><h2>Questions</h2><div class="list">' + S.quiz.map((q, i) => '<div class="li' + (S.on && S.mode === 'quiz' && S.n === i ? ' on' : '') + '"><div><b>' + (i + 1) + '.</b> ' + esc(q.text) + ' <b>' + LETTERS[q.correct] + '. ' + esc(q.options[q.correct]) + '</b></div>'
+      + '<div class="acts"><button type="button" class="eb" data-act="open" data-n="' + i + '">Open</button><button type="button" class="eb" data-act="reveal" data-n="' + i + '">Show the answer</button></div></div>').join('') + '</div></div>';
+
+    const pv = S.preview || [];
+    const top = '<div class="cardx"><h2>Top 10</h2><div class="list">' + pv.map((t, i) => '<div class="li"><div><b>' + (i + 1) + '.</b> ' + esc(t.name) + ' <span class="fact">' + t.score + ' of ' + S.total + '</span></div><div class="acts"><button type="button" class="eb warn" data-act="drop" data-p="' + esc(t.p) + '">Take off the list</button></div></div>').join('')
+      + '</div><div class="acts"><button type="button" class="eb" data-act="top">Put the top 10 on the screen</button></div></div>';
+
+    const ans = S.on && S.mode === 'ask' ? '<div class="list">' + (S.answers || []).map((a) => { const up = (S.shown || []).includes(a.text); return '<div class="li' + (up ? ' on' : '') + '"><div>' + esc(a.text) + ' <span class="fact">' + esc(a.name) + '</span></div><div class="acts"><button type="button" class="eb' + (up ? '' : ' solid') + '" data-act="show" data-text="' + esc(a.text) + '">' + (up ? 'Take off the screen' : 'Put on the screen') + '</button></div></div>'; }).join('') + '</div>' : '';
+    const asks = '<div class="cardx"><h2>Ask them</h2><div class="list">' + S.askList.map((t, i) => '<div class="li' + (S.on && S.mode === 'ask' && S.n === i ? ' on' : '') + '"><div><b>' + (i + 1) + '.</b> ' + esc(t) + '</div><div class="acts"><button type="button" class="eb" data-act="ask" data-n="' + i + '">Put on the screen</button></div></div>'
+      + (S.on && S.mode === 'ask' && S.n === i ? ans : '')).join('') + '</div></div>';
+
+    const keepCard = '<div class="cardx"><h2>The answers</h2><div class="acts"><button type="button" class="eb" data-act="export">Download everything from this screening</button><button type="button" class="eb warn" data-act="clear">Clear a test run</button></div></div>';
+
+    const html = now + sw + clock + qs + top + asks + keepCard;
+    if (html !== drawn) { drawn = html; $('cards').innerHTML = html; }
+    tickControl();
+  }
+  function tickControl() {
+    const c = $('cclock');
+    if (c && S) { const p = phase(); c.textContent = p === 'open' ? Math.ceil(left() / 1000) + ' seconds left' : p === 'locked' ? 'Stopped' : 'Answer showing'; }
+  }
+  function csv(j) {
+    const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const head = ['Name', 'Email', 'Joined', 'Score'].concat(j.questions.map((q, i) => 'Q' + (i + 1)), j.asks);
+    const lines = [head].concat(j.rows.map((r) => [r.name, r.email, r.joined, r.score].concat(r.picks, r.typed)));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
+    a.download = 'abouna-quiz-' + (j.show || 'answers') + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('control').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const a = b.dataset.act, n = Number(b.dataset.n);
+    if (a === 'screen') return show('screen');
+    if (a === 'next') return go(nextStep());
+    if (a === 'back') return go(backStep());
+    if (a === 'clear') {
+      // The first press asks, the second clears.
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Clear every answer from this screening?'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Clear a test run'; } }, 4000); return; }
+      return act('clear', { sure: true });
+    }
+    if (a === 'export') { const j = await act('export'); if (j && j.rows) csv(j); return; }
+    if (a === 'open' || a === 'reveal' || a === 'ask' || a === 'secs') return act(a, { n });
+    if (a === 'drop') return act('drop', { p: b.dataset.p });
+    if (a === 'show') return act('show', { text: b.dataset.text });
+    act(a);
+  });
+
+  /* ---------- which view ---------- */
+  function draw() { if (!S) return; if (view === 'screen') drawScreen(); else if (view === 'control') drawControl(); }
+  function show(v) {
+    view = v; drawn = '';
+    document.body.classList.toggle('paper', v === 'control');
+    $('door').hidden = true; $('screen').hidden = v !== 'screen'; $('control').hidden = v !== 'control';
+    if (v === 'control' && document.fullscreenElement) document.exitFullscreen();
+    history.replaceState(null, '', v === 'control' ? '#control' : location.pathname);
+    if (v === 'screen') wake();
+    draw(); load();
+  }
+  function door() { view = ''; document.body.classList.remove('paper'); $('screen').hidden = true; $('control').hidden = true; $('door').hidden = false; }
+  $('gate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const k = e.target.k.value.trim();
+    if (!k) return;
+    $('say').textContent = 'Opening.';
+    const r = await fetch('/api/game', { headers: { 'x-abouna-key': k }, cache: 'no-store' }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) { $('say').textContent = j.error || 'That did not work. Try again.'; return; }
+    KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}
+    $('say').textContent = ''; e.target.reset();
+    take(j); show(location.hash === '#control' ? 'control' : 'screen');
+  });
+
+  setInterval(() => { if (view && KEY) load().catch(() => {}); }, 1200);
+  setInterval(() => { if (view === 'screen') tick(); else if (view === 'control') tickControl(); }, 200);
+  if (KEY) show(location.hash === '#control' ? 'control' : 'screen'); else door();
+})();
+</script>
+</body>
+</html>

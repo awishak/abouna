@@ -35,6 +35,14 @@
       "destination": "/preshow.html"
     },
     {
+      "source": "/play",
+      "destination": "/play.html"
+    },
+    {
+      "source": "/game",
+      "destination": "/game.html"
+    },
+    {
       "source": "/signup",
       "destination": "/signup.html"
     },

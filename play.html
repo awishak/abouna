@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Quiz | ABOUNA</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  /* watchabouna.com/play (2026-12-03): the quiz on a phone during a screening. The page is the dropbox's page: the
+     same header over the redwoods, the same fields and button. A name first, then whichever question he has open.
+     The right answer is not on this page until he shows it; api/game.js decides everything. */
+  .page { max-width: 640px; margin: 0 auto; padding: var(--s3) var(--s3) var(--s5); }
+  .woods { background-image: linear-gradient(180deg, rgba(255,255,255,0) 40%, rgba(8,14,8,0.5)), url('/redwoods.jpg'); padding: 110px 0 var(--s3); }
+  .woods .in { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; padding: 0 var(--s3); }
+  .woods::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 55%; background: linear-gradient(180deg, #fff, rgba(255,255,255,0)); z-index: 1; }
+  .woods .label { color: #fff; }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(64px, 19vw, 112px); line-height: 0.9; margin: var(--s1) 0 var(--s1); letter-spacing: 0.01em; }
+  .lead { font-family: var(--serif); font-style: italic; font-size: clamp(24px, 6vw, 30px); color: #fff; }
+  [hidden] { display: none !important; }
+  .view { display: grid; gap: var(--s3); }
+  .view h2 { font-size: clamp(28px, 7.4vw, 40px); line-height: 1.12; text-wrap: balance; }
+  /* Once a question is up, the header steps aside so the four answers fit on the phone without scrolling. */
+  body.playing .woods { display: none; }
+  body.playing .page { padding-top: var(--s2); }
+  #vQuiz { gap: var(--s2); }
+  #vQuiz h2 { font-size: clamp(23px, 6vw, 34px); text-wrap: pretty; }
+  .request form { grid-template-columns: 1fr; }
+  .send { border: 0; cursor: pointer; font-family: var(--sans); min-height: 64px; font-size: 19px; width: 100%; }
+  .send:hover { background: #16261b; }
+  .msg { min-height: 1.5em; color: var(--ink); font-size: 18px; }
+  .msg.err { color: #a3200b; }
+  .trap { position: absolute; left: -5000px; }
+  .request textarea { font: inherit; font-size: 19px; line-height: 1.5; min-height: 150px; padding: 12px 16px; border: 1px solid var(--field-line); border-radius: 12px; background: #fff; color: var(--ink); width: 100%; resize: vertical; }
+  .send:focus-visible, .request input:focus-visible, .request textarea:focus-visible, .opt:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* The clock: a line that runs out, and the seconds. */
+  .clock { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); align-items: center; }
+  .clock i { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .clock i b { display: block; height: 100%; width: 100%; background: var(--forest); transform-origin: 0 50%; }
+  .clock span { font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1; min-width: 1.4em; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+
+  .opts { display: grid; gap: 12px; }
+  .opt { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; text-align: left; min-height: 68px; padding: 12px 18px; border: 1px solid rgba(42,50,44,0.3); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 20px; line-height: 1.3; cursor: pointer; transition: transform .12s, background .15s; }
+  .opt .k { font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1; color: var(--gold); }
+  .opt .n { font-weight: 600; font-variant-numeric: lining-nums; }
+  .opt:active { transform: scale(0.98); }
+  .opt:disabled { cursor: default; }
+  .opt.mine { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .opt.mine .k { color: #fff; }
+  .opt.right { background: var(--moss); border-color: var(--moss); color: #fff; }
+  .opt.right .k { color: #fff; }
+  .opt.wrong { background: #fff; border: 2px solid var(--gold); color: var(--ink); }
+  .opt.wrong .k { color: var(--gold); }
+  .why { font-size: 19px; line-height: 1.5; }
+  .score { font-family: var(--serif); font-weight: 600; font-size: clamp(72px, 24vw, 120px); line-height: 0.9; }
+  @media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="l" href="/">Abouna</a>
+  <a class="l gold" href="/#screenings">Screenings</a>
+</div></nav>
+<header class="woods"><div class="fog" aria-hidden="true"><i></i><i></i></div><div class="in">
+  <p class="label" id="where">Abouna</p>
+  <h1>Quiz</h1>
+  <p class="lead" id="lead"></p>
+</div></header>
+<main class="page">
+  <div class="view" id="vOff" hidden>
+    <h2>Not open right now</h2>
+    <a class="btn ghost" href="/">Home</a>
+  </div>
+
+  <div class="view request" id="vJoin" hidden>
+    <form id="f" novalidate>
+      <label>First name and last initial<input name="name" autocomplete="name" autocapitalize="words" maxlength="40" required></label>
+      <label>Email (optional)<input name="email" type="email" autocomplete="email" autocapitalize="off" maxlength="160"></label>
+      <div class="trap" aria-hidden="true"><input type="text" name="web" tabindex="-1" value="" autocomplete="off"></div>
+      <button type="submit" class="btn send" id="go">Play</button>
+      <p class="msg" id="joinMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="view" id="vWait" hidden>
+    <p class="label">You're in</p>
+    <h2 id="me"></h2>
+  </div>
+
+  <div class="view" id="vQuiz" hidden>
+    <p class="label" id="qCount"></p>
+    <h2 id="qText"></h2>
+    <div class="clock" id="clock"><i><b id="bar"></b></i><span id="secs"></span></div>
+    <div class="opts" id="opts"></div>
+    <p class="why" id="why"></p>
+    <p class="msg" id="qMsg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="view" id="vTop" hidden>
+    <p class="label" id="topName"></p>
+    <p class="score" id="score"></p>
+  </div>
+
+  <div class="view request" id="vAsk" hidden>
+    <h2 id="aText"></h2>
+    <form id="af" novalidate>
+      <label>Your answer<textarea name="text" rows="4" maxlength="300"></textarea></label>
+      <button type="submit" class="btn send" id="aGo">Send</button>
+      <p class="msg" id="aMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var LETTERS = 'ABCD', VIEWS = ['vOff', 'vJoin', 'vWait', 'vQuiz', 'vTop', 'vAsk'];
+  var S = null, off = -Infinity, drawn = '', busy = false;
+  // What this phone remembers: who it is, what it picked, what turned out right.
+  var ME = { sid: '', pid: '', name: '', picks: {}, right: {}, sent: {} };
+  try { var saved = JSON.parse(localStorage.getItem('abouna-game-me') || 'null'); if (saved && saved.pid) ME = saved; } catch (e) {}
+  var keep = function () { try { localStorage.setItem('abouna-game-me', JSON.stringify(ME)); } catch (e) {} };
+  var post = function (b) { return fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); }); };
+  var show = function (id) { VIEWS.forEach(function (v) { $(v).hidden = v !== id; }); };
+  var left = function () { return S && S.ends ? Math.max(0, S.ends - (Date.now() + off)) : 0; };
+
+  function draw() {
+    if (!S) return;
+    if (S.on && ME.sid && S.sid !== ME.sid) { ME = { sid: '', pid: '', name: '', picks: {}, right: {}, sent: {} }; keep(); }
+    if (S.on && S.show) $('where').textContent = 'Abouna, ' + S.show.city;
+    document.body.classList.toggle('playing', !!(S.on && ME.pid && S.mode !== 'lobby'));
+    $('lead').textContent = S.on ? S.title : '';
+    var pick = ME.picks[S.n], open = S.mode === 'quiz' && S.phase === 'open' && left() > 0;
+    var sig = [S.on, ME.pid, S.mode, S.n, S.phase, open, pick, S.mode === 'ask' ? ME.sent[S.n] : '', busy].join('|');
+    if (sig === drawn) return;
+    drawn = sig;
+    if (!S.on) return show('vOff');
+    if (!ME.pid) return show('vJoin');
+    if (S.mode === 'lobby') { $('me').textContent = ME.name; return show('vWait'); }
+    if (S.mode === 'top') {
+      var n = 0; Object.keys(ME.right).forEach(function (k) { if (ME.right[k]) n++; });
+      $('topName').textContent = ME.name; $('score').textContent = n + ' of ' + S.total;
+      return show('vTop');
+    }
+    if (S.mode === 'ask') {
+      $('aText').textContent = S.q.text;
+      $('af').text.value = ME.sent[S.n] || '';
+      $('aMsg').textContent = ME.sent[S.n] ? 'Sent' : ''; $('aMsg').className = 'msg';
+      $('aGo').textContent = ME.sent[S.n] ? 'Send again' : 'Send';
+      return show('vAsk');
+    }
+    var shown = S.phase === 'reveal';
+    if (shown && pick !== undefined && ME.right[S.n] === undefined) { ME.right[S.n] = pick === S.correct; keep(); }
+    $('qCount').textContent = 'Question ' + (S.n + 1) + ' of ' + S.total;
+    $('qText').textContent = S.q.text;
+    $('clock').hidden = !open;
+    $('opts').innerHTML = S.q.options.map(function (o, i) {
+      var cls = 'opt' + (shown ? (i === S.correct ? ' right' : i === pick ? ' wrong' : '') : (i === pick ? ' mine' : ''));
+      var tail = shown ? (i === pick ? 'Yours' : '') : '';
+      return '<button type="button" class="' + cls + '" data-c="' + i + '"' + (!open || pick !== undefined || busy ? ' disabled' : '') + '><span class="k">' + LETTERS[i] + '</span><span>' + esc(o) + '</span><span class="n">' + tail + '</span></button>';
+    }).join('');
+    $('why').textContent = shown ? S.explain : '';
+    $('qMsg').className = 'msg';
+    $('qMsg').textContent = shown ? '' : pick !== undefined ? 'Locked in' : open ? '' : "Time's up";
+    show('vQuiz');
+  }
+
+  function tick() {
+    if (!S || S.mode !== 'quiz' || S.phase !== 'open') return;
+    var ms = left();
+    $('secs').textContent = Math.ceil(ms / 1000);
+    $('bar').style.transform = 'scaleX(' + Math.min(1, ms / ((S.seconds || 20) * 1000)) + ')';
+    if (ms <= 0) draw();
+  }
+
+  function poll() {
+    fetch('/api/game', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.now === undefined) return;
+      // The edge may hand over an answer up to a second old, so the freshest clock seen is the one to trust.
+      off = Math.max(off, j.now - Date.now());
+      S = j; draw(); tick();
+    }).catch(function () {});
+  }
+
+  $('opts').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b || b.disabled || !S || busy) return;
+    var n = S.n, c = Number(b.dataset.c);
+    ME.picks[n] = c; busy = true; draw();
+    var go = function (tries) {
+      post({ p: ME.pid, n: n, c: c }).then(function (r) {
+        busy = false;
+        if (r.ok) { keep(); return draw(); }
+        delete ME.picks[n]; keep(); drawn = ''; draw();
+        if (r.status === 401) { ME.pid = ''; keep(); drawn = ''; draw(); return; }
+        $('qMsg').textContent = r.j.error || 'That did not go through.'; $('qMsg').className = 'msg err';
+      }).catch(function () {
+        if (tries > 0) return setTimeout(function () { go(tries - 1); }, 700);
+        busy = false; delete ME.picks[n]; drawn = ''; draw();
+        $('qMsg').textContent = 'No signal. Tap again.'; $('qMsg').className = 'msg err';
+      });
+    };
+    go(2);
+  });
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, msg = $('joinMsg');
+    msg.className = 'msg'; msg.textContent = '';
+    $('go').disabled = true;
+    post({ join: { name: f.name.value, email: f.email.value, web: f.web.value } }).then(function (r) {
+      $('go').disabled = false;
+      if (!r.ok) { msg.textContent = r.j.error || 'That did not work. Try again.'; msg.className = 'msg err'; return; }
+      ME = { sid: r.j.sid, pid: r.j.pid, name: r.j.name, picks: {}, right: {}, sent: {} }; keep();
+      drawn = ''; draw();
+    }).catch(function () { $('go').disabled = false; msg.textContent = 'No signal. Try again.'; msg.className = 'msg err'; });
+  });
+
+  $('af').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = e.target.text.value.trim(), msg = $('aMsg'), n = S.n;
+    if (!text) return;
+    msg.className = 'msg'; msg.textContent = '';
+    $('aGo').disabled = true;
+    post({ p: ME.pid, ask: n, text: text }).then(function (r) {
+      $('aGo').disabled = false;
+      if (!r.ok) { msg.textContent = r.j.error || 'That did not go through.'; msg.className = 'msg err'; return; }
+      ME.sent[n] = text; keep(); drawn = ''; draw();
+    }).catch(function () { $('aGo').disabled = false; msg.textContent = 'No signal. Try again.'; msg.className = 'msg err'; });
+  });
+
+  poll();
+  setInterval(poll, 1500);
+  setInterval(tick, 200);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+})();
+</script>
+</body>
+</html>
