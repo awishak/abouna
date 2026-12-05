@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slide show | ABOUNA</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* watchabouna.com/slideshow (Andrew, 2026-12-04: "a way to select some behind the scenes pics that will be in a
+     slide show before the show. give me a page where i can do select, and then do run slide show").
+     Two views, both /preshow's: the choosing is its editor (paper, the same bar, buttons and cards), the show is its
+     stage (black, the picture whole, its caption, the same bar under it that fades when the pointer rests).
+     The pictures are the press kit's behind the scenes set, from /api/press. What he chose and the seconds a picture
+     are kept on this machine (localStorage 'abouna-slideshow'); nothing is sent anywhere. */
+  :root { --stage: #0f0d0c; --ink: #f6f2ec; --rule: #2b2622; --sage: #b5cbb0;
+    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --strong: #e3ded8; --accent: #7a5c1e;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--page); color: var(--pink); font-family: var(--sans); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  p, h1, h2 { margin: 0; }
+  [hidden] { display: none !important; }
+  button, select { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+  /* Choosing */
+  #pick { max-width: 1200px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 24px; }
+  .ebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; position: sticky; top: 0; z-index: 5; background: var(--page); padding: 12px 0; border-bottom: 1px solid var(--strong); }
+  .ebar h1 { font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .ebar div, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .eb { font-size: 18px; font-weight: 500; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--strong); background: var(--card); color: var(--accent); white-space: nowrap; display: inline-flex; align-items: center; text-decoration: none; }
+  .eb:hover { border-color: var(--accent); }
+  .eb.solid { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  .eb:disabled { cursor: default; border-style: dashed; background: var(--card); color: var(--pink); border-color: var(--pink); }
+  .fact { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--sunk); border: 1px solid var(--strong); font-weight: 500; }
+  select.eb { padding-right: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .tile { position: relative; display: grid; gap: 8px; align-content: start; padding: 8px; border-radius: 16px; border: 1px solid var(--strong); background: var(--card); color: var(--pink); text-align: left; font-size: 18px; line-height: 1.3; }
+  .tile img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: var(--sunk); }
+  .tile .in { position: absolute; top: 16px; left: 16px; display: none; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #ffffff; border: 1px solid var(--accent); color: var(--pink); font-weight: 600; }
+  .tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+  .tile.on .in { display: inline-flex; }
+  @media (max-width: 640px) { #pick { padding: 16px 16px 64px; } .grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
+
+  /* The show */
+  body.stage { background: var(--stage); color: var(--ink); }
+  #show { position: fixed; inset: 0; background: var(--stage); overflow: hidden; display: grid; grid-template-rows: 1fr auto; gap: 2vh; justify-items: center; padding: 3vh 4vw 72px; }
+  #show.idle { cursor: none; }
+  .frame { position: relative; width: 100%; min-height: 0; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.8s; }
+  .frame img.out { opacity: 0; }
+  .cap { font-size: clamp(18px, 1.7vw, 30px); color: var(--ink); min-height: 1.45em; text-align: center; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgba(15,13,12,0.9)); transition: opacity 0.4s; }
+  #show.idle #bar { opacity: 0; pointer-events: none; }
+  #bar button, #bar span { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 4px; font-size: 18px; font-weight: 500; }
+  #bar button { border: 0; background: var(--stage); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  #bar span { color: var(--ink); }
+  #show :focus-visible { outline-color: var(--sage); }
+  @media (prefers-reduced-motion: reduce) { .frame img, #bar { transition: none; } }
+</style>
+</head>
+<body>
+
+<main id="pick">
+  <div class="ebar">
+    <h1>Slide show</h1>
+    <div><span class="fact" id="count"></span><a class="eb" href="/preshow">Back to the pre-show</a><button type="button" class="eb solid" id="run">Run slide show</button></div>
+  </div>
+  <div class="acts">
+    <button type="button" class="eb" id="all">Select all</button>
+    <button type="button" class="eb" id="none">Clear</button>
+    <select class="eb" id="secs" aria-label="Seconds a picture"></select>
+  </div>
+  <p id="say" role="status" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div id="show" hidden>
+  <div class="frame"><img id="ra" alt=""><img id="rb" class="out" alt=""></div>
+  <p class="cap" id="cap"></p>
+  <div id="bar">
+    <button type="button" data-p="exit">Pre-show</button>
+    <button type="button" data-p="back">Back</button>
+    <span id="where"></span>
+    <button type="button" data-p="next">Next</button>
+    <button type="button" data-p="pause" id="pauseBtn">Pause</button>
+    <button type="button" data-p="admin">Admin</button>
+    <button type="button" data-p="full">Full screen</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SECS = [5, 7, 10, 15, 20];
+  let PICS = [], ME = { picks: [], secs: 7 }, i = 0, timer = null, idle = null, paused = false;
+  try { const m = JSON.parse(localStorage.getItem('abouna-slideshow') || 'null'); if (m && Array.isArray(m.picks)) ME = { picks: m.picks, secs: SECS.includes(m.secs) ? m.secs : 7 }; } catch (e) {}
+  const keep = () => { try { localStorage.setItem('abouna-slideshow', JSON.stringify(ME)); } catch (e) {} };
+  // The show runs in the order of the page, whatever order he tapped them in.
+  const chosen = () => PICS.filter((p) => ME.picks.includes(p.src));
+
+  /* ---------- choosing ---------- */
+  function drawPick() {
+    const n = chosen().length;
+    $('count').textContent = n + ' selected';
+    $('run').disabled = !n;
+    document.querySelectorAll('.tile').forEach((t) => { const on = ME.picks.includes(t.dataset.src); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function build() {
+    $('grid').innerHTML = PICS.map((p) => '<button type="button" class="tile" data-src="' + esc(p.src) + '"><img loading="lazy" src="' + esc(p.src) + '" alt=""><span class="in">Selected</span><span>' + esc(p.cap) + '</span></button>').join('');
+    $('secs').innerHTML = SECS.map((s) => '<option value="' + s + '"' + (s === ME.secs ? ' selected' : '') + '>' + s + ' seconds a picture</option>').join('');
+    drawPick();
+  }
+  $('grid').addEventListener('click', (e) => {
+    const t = e.target.closest('.tile');
+    if (!t) return;
+    const src = t.dataset.src;
+    ME.picks = ME.picks.includes(src) ? ME.picks.filter((x) => x !== src) : ME.picks.concat(src);
+    keep(); drawPick();
+  });
+  $('all').addEventListener('click', () => { ME.picks = PICS.map((p) => p.src); keep(); drawPick(); });
+  $('none').addEventListener('click', () => { ME.picks = []; keep(); drawPick(); });
+  $('secs').addEventListener('change', (e) => { ME.secs = Number(e.target.value); keep(); });
+  $('run').addEventListener('click', () => { full(true); run(); });
+
+  /* ---------- the show ---------- */
+  function put(n, first) {
+    const list = chosen();
+    if (!list.length) return admin();
+    i = (n + list.length) % list.length;
+    const p = list[i], a = $('ra'), b = $('rb');
+    const was = a.classList.contains('out') ? b : a, next = was === a ? b : a;
+    $('where').textContent = (i + 1) + ' of ' + list.length;
+    const swap = () => { $('cap').textContent = p.cap; next.classList.remove('out'); was.classList.add('out'); };
+    if (first) { was.src = p.src; $('cap').textContent = p.cap; }
+    else if (was.getAttribute('src') !== p.src) { next.onload = swap; if (next.getAttribute('src') === p.src && next.complete) swap(); else next.src = p.src; }
+    const after = list[(i + 1) % list.length];
+    if (after) new Image().src = after.src;
+  }
+  function tick() { clearInterval(timer); timer = paused ? null : setInterval(() => put(i + 1), ME.secs * 1000); }
+  function run() {
+    if (!chosen().length) return;
+    document.body.classList.add('stage');
+    $('pick').hidden = true; $('show').hidden = false;
+    paused = false; $('pauseBtn').textContent = 'Pause';
+    $('ra').classList.remove('out'); $('rb').classList.add('out');
+    put(0, true); tick(); wake();
+    history.replaceState(null, '', '#run');
+  }
+  function admin() {
+    clearInterval(timer); timer = null;
+    if (document.fullscreenElement) document.exitFullscreen();
+    document.body.classList.remove('stage');
+    $('show').hidden = true; $('pick').hidden = false;
+    history.replaceState(null, '', location.pathname);
+    drawPick();
+  }
+  function pause() { paused = !paused; $('pauseBtn').textContent = paused ? 'Play' : 'Pause'; tick(); }
+  function step(d) { put(i + d); tick(); }
+  function full(on) {
+    const d = document.documentElement;
+    if (document.fullscreenElement) { if (on !== true) document.exitFullscreen(); }
+    else if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
+  }
+  function wake() {
+    $('show').classList.remove('idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => $('show').classList.add('idle'), 2500);
+  }
+  ['mousemove', 'pointerdown', 'touchstart'].forEach((t) => $('show').addEventListener(t, wake, { passive: true }));
+  $('show').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-p]');
+    if (b) ({ exit: () => { location.href = '/preshow'; }, back: () => step(-1), next: () => step(1), pause, admin, full })[b.dataset.p]();
+    wake();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ($('show').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    wake();
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); step(1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); step(-1); }
+    else if (k === 'Escape' || k === 'a' || k === 'A') admin();
+    else if (k === 'p' || k === 'P') pause();
+    else if (k === 'f' || k === 'F') full();
+  });
+
+  fetch('/api/press').then((r) => r.json()).then((j) => {
+    PICS = ((j.kit && j.kit.bts) || []).map((b) => ({ src: String(b.w || b.f || '').replace(/^https:\/\/www\.watchabouna\.com\//, '/'), cap: b.cap || '' })).filter((p) => p.src);
+    // A picture that has left the kit leaves what he chose.
+    ME.picks = ME.picks.filter((s) => PICS.some((p) => p.src === s));
+    build();
+    if (location.hash === '#run' && chosen().length) run();
+  }).catch(() => { $('say').textContent = 'The pictures did not load. Reload the page.'; });
+})();
+</script>
+</body>
+</html>

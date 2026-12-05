@@ -51,6 +51,10 @@
       "destination": "/game.html"
     },
     {
+      "source": "/slideshow",
+      "destination": "/slideshow.html"
+    },
+    {
       "source": "/signup",
       "destination": "/signup.html"
     },

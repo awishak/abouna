@@ -218,6 +218,7 @@
     <div class="small">
       <button type="button" class="lnk" id="goEdit">Edit the slides</button>
       <a class="lnk" href="/game">Quiz</a>
+      <a class="lnk" href="/slideshow">Slide show</a>
       <a class="lnk" href="/">watchabouna.com</a>
     </div>
     <form class="gate" id="gate" hidden>
@@ -240,6 +241,7 @@
     <button type="button" data-p="skip" id="skipBtn" hidden>Next slide</button>
     <button type="button" data-p="mode" id="modeBtn" hidden>Slideshow</button>
     <button type="button" data-p="phones" id="phonesBtn" hidden></button>
+    <button type="button" data-p="loud" id="loudBtn" hidden></button>
     <select id="secsSel" aria-label="Time limit" hidden></select>
     <button type="button" data-p="panel" id="panelBtn" hidden></button>
     <button type="button" data-p="pass" id="passBtn" hidden>Password</button>
@@ -355,6 +357,14 @@
   // title is that question, word for word.
   const LETTERS = 'ABCD';
   let G = null, goff = 0, gdrawn = '', pdrawn = '', gbusy = false, gerr = '', rankTimer = null, arrived = '', panelOpen = false, gateThen = null;
+  // Out loud (Andrew, 2026-12-04: "tonight i just want to do the game outloud. no phones"): the quiz slide walks
+  // question, answer, next question on this screen alone. Nothing is sent, the phones stay off, there is no clock,
+  // no count and no top 10. Where he is in it is kept on this machine.
+  let LOUD = { on: false, n: -1, shown: false };
+  try { const l = JSON.parse(localStorage.getItem('abouna-loud') || 'null'); if (l && typeof l.n === 'number') LOUD = { on: !!l.on, n: l.n, shown: !!l.shown }; } catch (e) {}
+  const loud = () => !!(LOUD.on && G && G.admin);
+  function setLoud(more) { LOUD = { ...LOUD, ...more }; try { localStorage.setItem('abouna-loud', JSON.stringify(LOUD)); } catch (e) {} gdrawn = ''; drawLive(); drawBar(); }
+  function toggleLoud() { if (!(G && G.admin)) return; const on = !LOUD.on; if (on && G.on) gact('off'); setLoud({ on, n: -1, shown: false }); }
   const askIdx = (s) => (G && G.admin && s && s.kind === 'slide' ? G.askRaw.indexOf(s.title) : -1);
   const live = (s) => (s && s.kind === 'quiz' ? 'quiz' : askIdx(s) >= 0 ? 'ask' : '');
   const gleft = () => (G && G.ends ? Math.max(0, G.ends - (Date.now() + goff)) : 0);
@@ -396,6 +406,11 @@
   }
   // The quiz slide in order: the phones on, each question (open, stopped, answer), the top 10. Then the next slide.
   function qNext() {
+    if (loud()) {
+      if (LOUD.n < 0) return ['loud', { n: 0, shown: false }, 'Start question 1'];
+      if (!LOUD.shown) return ['loud', { shown: true }, 'Show the answer'];
+      return LOUD.n < G.quiz.length - 1 ? ['loud', { n: LOUD.n + 1, shown: false }, 'Start question ' + (LOUD.n + 2)] : null;
+    }
     if (!G.on) return ['on', {}, 'Turn the quiz on'];
     if (G.mode === 'top') return null;
     if (G.mode !== 'quiz') return ['open', { n: 0 }, 'Start question 1'];
@@ -405,6 +420,11 @@
     return G.n < G.total - 1 ? ['open', { n: G.n + 1 }, 'Start question ' + (G.n + 2)] : ['top', {}, 'Show the top 10'];
   }
   function qBack() {
+    if (loud()) {
+      if (LOUD.n < 0) return null;
+      if (LOUD.shown) return ['loud', { shown: false }, 'Hide the answer'];
+      return LOUD.n > 0 ? ['loud', { n: LOUD.n - 1, shown: true }, 'Back to answer ' + LOUD.n] : ['loud', { n: -1 }, 'Back to the start'];
+    }
     if (!G.on) return null;
     if (G.mode === 'top') return ['reveal', { n: G.total - 1 }, 'Back to answer ' + G.total];
     if (G.mode !== 'quiz') return null;
@@ -416,7 +436,14 @@
       if (!(G.on && G.mode === 'ask' && G.n === askIdx(s))) return slideHtml(s, 0);
       return '<section class="s ask"><h2>' + esc(G.q.text) + '</h2><p class="label">watchabouna.com/play</p><div class="said">' + (G.shown || []).map((t) => '<p>' + esc(t) + '</p>').join('') + '</div></section>';
     }
-    if (!G || !G.on) return '<section class="s words"><div class="t"><h2>' + esc((G && G.title) || s.title) + '</h2></div></section>';
+    if (loud() && LOUD.n >= 0 && G.quiz[LOUD.n]) {
+      const q = G.quiz[LOUD.n];
+      return '<section class="s quiz"><div class="hd"><p class="label">Question ' + (LOUD.n + 1) + ' of ' + G.quiz.length + '</p></div>'
+        + '<h2>' + esc(q.text) + '</h2><div class="os">'
+        + q.options.map((o, i) => '<div class="o' + (LOUD.shown && i === q.correct ? ' right' : '') + '"><span class="k">' + LETTERS[i] + '</span><span class="w">' + esc(o) + '</span><span class="n"></span></div>').join('')
+        + '</div><p class="why">' + (LOUD.shown ? esc(q.explain || '') : '') + '</p></section>';
+    }
+    if (!G || !G.on || loud()) return '<section class="s words"><div class="t"><h2>' + esc((G && G.title) || s.title) + '</h2></div></section>';
     if (G.mode === 'quiz') {
       const shown = gphase() === 'reveal', total = shown ? Math.max(1, G.counts.reduce((a, b) => a + b, 0)) : 1;
       return '<section class="s quiz"><div class="hd"><p class="label">Question ' + (G.n + 1) + ' of ' + G.total + '<span id="in"></span></p><p class="clock" id="clock"></p></div>'
@@ -449,7 +476,7 @@
   function drawLive() {
     const s = cur();
     if (!s || !live(s)) return;
-    const sig = JSON.stringify([s.id, G && [G.on, G.mode, G.n, G.mode === 'quiz' ? gphase() : '', G.top, G.shown, G.counts]]);
+    const sig = JSON.stringify([s.id, loud() && LOUD, G && [G.on, G.mode, G.n, G.mode === 'quiz' ? gphase() : '', G.top, G.shown, G.counts]]);
     if (sig !== gdrawn) {
       gdrawn = sig;
       $('slide').innerHTML = liveHtml(s);
@@ -477,10 +504,13 @@
     $('skipBtn').hidden = !reelNow; $('modeBtn').hidden = !reelNow;
     $('modeBtn').textContent = showMode ? 'Film strip' : 'Slideshow';
     $('passBtn').hidden = !(s.kind === 'quiz' && !KEY);
-    $('phonesBtn').hidden = !(lv && host);
+    const out = lv === 'quiz' && loud();
+    $('phonesBtn').hidden = !(lv && host) || loud();
+    $('loudBtn').hidden = !(lv === 'quiz' && host);
+    $('loudBtn').textContent = out ? 'Play on phones' : 'Play out loud';
     $('phonesBtn').textContent = 'Turn phones ' + (host && G.on ? 'off' : 'on');
     const sel = $('secsSel');
-    sel.hidden = !(lv === 'quiz' && host);
+    sel.hidden = !(lv === 'quiz' && host) || out;
     if (!sel.hidden) {
       const want = G.choices.join();
       if (sel.dataset.c !== want) { sel.dataset.c = want; sel.innerHTML = G.choices.map((c) => '<option value="' + c + '">' + c + ' seconds</option>').join(''); }
@@ -537,13 +567,13 @@
   }
   function next() {
     const s = cur();
-    if (s && s.kind === 'quiz' && G && G.admin) { const st = qNext(); if (st) return gact(st[0], st[1]); }
+    if (s && s.kind === 'quiz' && G && G.admin) { const st = qNext(); if (st) return st[0] === 'loud' ? setLoud(st[1]) : gact(st[0], st[1]); }
     if (s && P.page < pagesOf(s) - 1) { P.page++; return draw(); }
     onward();
   }
   function back() {
     const s = cur();
-    if (s && s.kind === 'quiz' && G && G.admin) { const st = qBack(); if (st) return gact(st[0], st[1]); }
+    if (s && s.kind === 'quiz' && G && G.admin) { const st = qBack(); if (st) return st[0] === 'loud' ? setLoud(st[1]) : gact(st[0], st[1]); }
     if (P.page > 0) { P.page--; return draw(); }
     if (P.i === 0) return;
     P.i--; P.page = pagesOf(seq(P.part)[P.i]) - 1; draw();
@@ -563,7 +593,7 @@
   $('player').addEventListener('mousemove', wake);
   $('player').addEventListener('click', (e) => {
     const b = e.target.closest('[data-p]');
-    if (b) { ({ exit: start, back, next, notes: toggleNotes, full, skip: onward, mode: toggleMode, phones, panel: togglePanel, pass })[b.dataset.p](); return wake(); }
+    if (b) { ({ exit: start, back, next, notes: toggleNotes, full, skip: onward, mode: toggleMode, phones, loud: toggleLoud, panel: togglePanel, pass })[b.dataset.p](); return wake(); }
     const g = e.target.closest('[data-g]');
     if (g) { if (g.dataset.g === 'drop') gact('drop', { p: g.dataset.pid }); else gact('show', { text: g.dataset.text }); return; }
     const t = e.target.closest('[data-pic]');

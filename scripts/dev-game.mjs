@@ -14,6 +14,7 @@ export const table = new Map();
 const like = (pat) => new RegExp('^' + pat.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
 const json = (status, obj) => new Response(obj === null ? null : JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
 
+const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url), q = u.searchParams, method = init.method || 'GET';
   const key = q.get('key') || '';
@@ -47,8 +48,8 @@ export async function call(method, { headers = {}, query = {}, body } = {}) {
 }
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PAGES = { '/': 'index.html', '/play': 'play.html', '/game': 'game.html', '/preshow': 'preshow.html' };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+const PAGES = { '/': 'index.html', '/play': 'play.html', '/game': 'game.html', '/preshow': 'preshow.html', '/slideshow': 'slideshow.html' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   http.createServer(async (req, rs) => {
@@ -68,6 +69,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       rs.writeHead(status, { 'content-type': 'application/json' });
       return rs.end(out);
     }
+    // The press kit is public and only read, so /slideshow gets the real one.
+    if (u.pathname === '/api/press') { const r = await realFetch('https://www.watchabouna.com/api/press'); rs.writeHead(r.status, { 'content-type': 'application/json' }); return rs.end(await r.text()); }
     if (u.pathname.startsWith('/api/')) { rs.writeHead(404, { 'content-type': 'application/json' }); return rs.end('{}'); }
     const file = PAGES[u.pathname] || u.pathname.slice(1);
     try {
