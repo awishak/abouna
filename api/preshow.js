@@ -93,6 +93,41 @@ function showNow(now) {
   return s ? { city: s.city, area: s.area || (s.city.match(/\(([^)]+)\)\s*$/) || [])[1] || s.city.replace(/,\s*[A-Z]{2}$/, ''), when: s.when, venue: s.venue, tonight: now >= startOf(s) } : null;
 }
 
+// The slide show at /slideshow (Andrew, 2026-12-04: "i want to upload a lot more behind the scenes"). One row,
+// 'abouna-slideshow': { extra: [{ src, cap }], picks: [src], secs, at }. extra is what he uploaded on top of the press
+// kit's behind the scenes set (pictures in this project's bucket, by the signed links below); picks is what plays.
+//   GET  ?shots=1                                   { shots }   anyone may read it, the pictures are public
+//   POST { k, shots: { add, drop, picks, secs } }   { shots }   each part is optional; the row is read, changed
+//                                                   and written back, and the answer is the row that was written
+const SHOTS = 'abouna-slideshow';
+const SECS = [5, 7, 10, 15, 20];
+const own = (u) => (String(u || '').startsWith(process.env.SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/') ? src(u) : '');
+const shotsOf = (d) => {
+  d = d && typeof d === 'object' ? d : {};
+  const seen = new Set();
+  const extra = (Array.isArray(d.extra) ? d.extra : []).map((p) => ({ src: own(p && p.src), cap: str(p && p.cap, 160) })).filter((p) => p.src && !seen.has(p.src) && seen.add(p.src)).slice(0, 600);
+  const picks = [...new Set((Array.isArray(d.picks) ? d.picks : []).map(src).filter(Boolean))].slice(0, 800);
+  return { extra, picks, secs: SECS.includes(d.secs) ? d.secs : 7, at: str(d.at, 40) };
+};
+async function shotsRow() {
+  const r = await sb('/rest/v1/andrewishak_data?select=data&key=eq.' + encodeURIComponent(SHOTS));
+  if (!r.ok) throw new Error('db read ' + r.status);
+  return shotsOf(((await r.json())[0] || {}).data);
+}
+async function shots(b, res) {
+  const c = b.shots && typeof b.shots === 'object' ? b.shots : {};
+  const d = await shotsRow();
+  if (Array.isArray(c.add)) { d.extra = d.extra.concat(c.add); d.picks = d.picks.concat(c.add.map((p) => p && p.src)); }
+  if (c.drop) { d.extra = d.extra.filter((p) => p.src !== c.drop); d.picks = d.picks.filter((x) => x !== c.drop); }
+  if (Array.isArray(c.picks)) d.picks = c.picks;
+  if (c.secs !== undefined) d.secs = Number(c.secs);
+  const at = new Date().toISOString();
+  const r = await sb('/rest/v1/andrewishak_data?select=key,data&on_conflict=key', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ key: SHOTS, data: { ...shotsOf(d), at }, updated_at: at }) });
+  const back = r.ok ? await r.json().catch(() => []) : [];
+  if (!back[0] || !back[0].data) throw new Error('db write ' + r.status + ' ' + (r.ok ? 'no row back' : (await r.text()).slice(0, 200)));
+  return send(res, 200, { shots: shotsOf(back[0].data) });
+}
+
 async function row() {
   const r = await sb('/rest/v1/andrewishak_data?select=data&key=eq.' + encodeURIComponent(KEY));
   if (!r.ok) throw new Error('db read ' + r.status);
@@ -109,6 +144,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const k = String((req.headers || {})['x-abouna-key'] || '');
       if (k && !admin(k)) return send(res, 401, { error: 'Not it.' });
+      if ((req.query || {}).shots) return send(res, 200, { shots: await shotsRow(), admin: !!k });
       const d = await row();
       const slides = withQuiz(clean(d ? d.slides : SEED), d ? d.at : '');
       return send(res, 200, { slides: k ? slides : slides.map((s) => ({ ...s, notes: '' })), at: d ? d.at : '', admin: !!k, show: showNow(Date.now()) });
@@ -116,7 +152,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const b = body(req);
       if (!admin(b.k)) return send(res, 401, { error: 'Not it.' });
-      return b.sign ? await sign(b, res) : await save(b, res);
+      return b.sign ? await sign(b, res) : b.shots ? await shots(b, res) : await save(b, res);
     }
     res.setHeader('allow', 'GET, POST');
     return send(res, 405, { error: 'method' });

@@ -14,10 +14,13 @@
      slide show before the show. give me a page where i can do select, and then do run slide show").
      Two views, both /preshow's: the choosing is its editor (paper, the same bar, buttons and cards), the show is its
      stage (black, the picture whole, its caption, the same bar under it that fades when the pointer rests).
-     The pictures are the press kit's behind the scenes set, from /api/press. What he chose and the seconds a picture
-     are kept on this machine (localStorage 'abouna-slideshow'); nothing is sent anywhere. */
+     The pictures are the press kit's behind the scenes set, from /api/press, and the ones he adds here (the same day:
+     "i want to upload a lot more behind the scenes"), which go to the bucket by /api/preshow's signed links.
+     What he added, what he chose and the seconds a picture are one row, read and written through /api/preshow, so a
+     phone and the projector's laptop show the same thing. Choosing is behind the /preshow password; the show itself
+     (#run) reads without it. */
   :root { --stage: #0f0d0c; --ink: #f6f2ec; --rule: #2b2622; --sage: #b5cbb0;
-    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --strong: #e3ded8; --accent: #7a5c1e;
+    --page: #fafaf9; --card: #ffffff; --sunk: #f6f4f1; --pink: #1c1917; --strong: #e3ded8; --accent: #7a5c1e; --late: #c81e1e;
     --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -27,6 +30,20 @@
   button, select { font: inherit; cursor: pointer; }
   img { display: block; max-width: 100%; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+  /* The door, /game's */
+  #door { min-height: 100%; display: grid; place-items: center; padding: 32px 24px; position: relative; overflow: hidden; background: var(--stage); color: var(--ink); }
+  #door::before { content: ""; position: absolute; inset: 0; background: url('/redwoods.jpg') center / cover; opacity: 0.22; }
+  .st { position: relative; display: grid; gap: 32px; justify-items: center; text-align: center; width: min(100%, 720px); }
+  .label { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 2.4vw, 40px); color: var(--ink); }
+  .st h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(48px, 11vw, 150px); line-height: 0.9; letter-spacing: 0.04em; }
+  .gate { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .gate input { font: inherit; font-size: 18px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ink); background: var(--stage); color: var(--ink); width: 220px; }
+  .gate button { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--stage); font-weight: 600; }
+  .lnk { background: none; border: 0; padding: 0 4px; min-height: 44px; color: var(--ink); font-size: 18px; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; }
+  .say { color: var(--ink); font-size: 18px; }
+  .say:empty, #say:empty { display: none; }
+  #door :focus-visible { outline-color: var(--sage); }
 
   /* Choosing */
   #pick { max-width: 1200px; margin: 0 auto; padding: 24px 24px 96px; display: grid; gap: 24px; }
@@ -40,7 +57,11 @@
   .fact { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--sunk); border: 1px solid var(--strong); font-weight: 500; }
   select.eb { padding-right: 8px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-  .tile { position: relative; display: grid; gap: 8px; align-content: start; padding: 8px; border-radius: 16px; border: 1px solid var(--strong); background: var(--card); color: var(--pink); text-align: left; font-size: 18px; line-height: 1.3; }
+  .tile { position: relative; display: grid; gap: 8px; align-content: start; padding: 8px; border-radius: 16px; border: 1px solid var(--strong); background: var(--card); }
+  .tile .pk { display: grid; gap: 8px; padding: 0; border: 0; background: none; color: var(--pink); text-align: left; font-size: 18px; line-height: 1.3; }
+  .tile .eb { justify-self: start; color: var(--late); }
+  #say { font-weight: 500; }
+  #say.err { color: var(--late); }
   .tile img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: var(--sunk); }
   .tile .in { position: absolute; top: 16px; left: 16px; display: none; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #ffffff; border: 1px solid var(--accent); color: var(--pink); font-weight: 600; }
   .tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
@@ -66,18 +87,33 @@
 </head>
 <body>
 
-<main id="pick">
+<main id="door" hidden>
+  <div class="st">
+    <p class="label">Abouna</p>
+    <h1>SLIDE SHOW</h1>
+    <form class="gate" id="gate">
+      <input type="password" name="k" aria-label="Password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Open</button>
+    </form>
+    <a class="lnk" href="/preshow">Back to the pre-show</a>
+    <p class="say" id="dsay" role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<main id="pick" hidden>
   <div class="ebar">
     <h1>Slide show</h1>
     <div><span class="fact" id="count"></span><a class="eb" href="/preshow">Back to the pre-show</a><button type="button" class="eb solid" id="run">Run slide show</button></div>
   </div>
   <div class="acts">
+    <button type="button" class="eb" id="add">Add pictures</button>
     <button type="button" class="eb" id="all">Select all</button>
     <button type="button" class="eb" id="none">Clear</button>
     <select class="eb" id="secs" aria-label="Seconds a picture"></select>
   </div>
   <p id="say" role="status" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
+  <input type="file" id="files" accept="image/*" multiple hidden>
 </main>
 
 <div id="show" hidden>
@@ -99,35 +135,100 @@
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SECS = [5, 7, 10, 15, 20];
-  let PICS = [], ME = { picks: [], secs: 7 }, i = 0, timer = null, idle = null, paused = false;
-  try { const m = JSON.parse(localStorage.getItem('abouna-slideshow') || 'null'); if (m && Array.isArray(m.picks)) ME = { picks: m.picks, secs: SECS.includes(m.secs) ? m.secs : 7 }; } catch (e) {}
-  const keep = () => { try { localStorage.setItem('abouna-slideshow', JSON.stringify(ME)); } catch (e) {} };
-  // The show runs in the order of the page, whatever order he tapped them in.
+  let KIT = [], PICS = [], ME = { extra: [], picks: [], secs: 7 }, KEY = '', i = 0, timer = null, idle = null, paused = false, busy = false;
+  try { KEY = sessionStorage.getItem('abouna-host') || ''; } catch (e) {}
+  // The show runs in the order of the page, whatever order he tapped them in. What he added comes first.
   const chosen = () => PICS.filter((p) => ME.picks.includes(p.src));
+  const say = (t, err) => { $('say').textContent = t || ''; $('say').className = err ? 'err' : ''; };
+  function take(shots) {
+    ME = { extra: shots.extra || [], picks: shots.picks || [], secs: SECS.includes(shots.secs) ? shots.secs : 7 };
+    PICS = ME.extra.map((p) => ({ src: p.src, cap: p.cap || '', mine: true })).concat(KIT);
+  }
+  // Every change goes to the row and the page takes what the row then holds.
+  // While he is choosing, this page is the authority on what is chosen: a save of picks takes back only the pictures.
+  async function send(change, mine) {
+    const r = await fetch('/api/preshow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, shots: change }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { KEY = ''; try { sessionStorage.removeItem('abouna-host'); } catch (e) {} door(); throw new Error('The password is needed again.'); }
+    if (!r.ok || !j.shots) throw new Error(j.error || 'That did not save. Try again.');
+    take(mine ? { ...j.shots, picks: ME.picks, secs: ME.secs } : j.shots);
+  }
+  // A run of quick taps is one save.
+  let saveTimer = null;
+  function savePicks() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveTimer = null; send({ picks: ME.picks.slice(), secs: ME.secs }, true).then(() => say('')).catch((e) => say(e.message, true)); }, 500);
+  }
 
   /* ---------- choosing ---------- */
   function drawPick() {
     const n = chosen().length;
     $('count').textContent = n + ' selected';
     $('run').disabled = !n;
-    document.querySelectorAll('.tile').forEach((t) => { const on = ME.picks.includes(t.dataset.src); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    document.querySelectorAll('.tile').forEach((t) => { const on = ME.picks.includes(t.dataset.src); t.classList.toggle('on', on); t.querySelector('.pk').setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   function build() {
-    $('grid').innerHTML = PICS.map((p) => '<button type="button" class="tile" data-src="' + esc(p.src) + '"><img loading="lazy" src="' + esc(p.src) + '" alt=""><span class="in">Selected</span><span>' + esc(p.cap) + '</span></button>').join('');
+    $('grid').innerHTML = PICS.map((p) => '<div class="tile" data-src="' + esc(p.src) + '"><button type="button" class="pk"><img loading="lazy" src="' + esc(p.src) + '" alt=""><span class="in">Selected</span>' + (p.cap ? '<span>' + esc(p.cap) + '</span>' : '') + '</button>'
+      + (p.mine ? '<button type="button" class="eb" data-drop="1">Remove</button>' : '') + '</div>').join('');
     $('secs').innerHTML = SECS.map((s) => '<option value="' + s + '"' + (s === ME.secs ? ' selected' : '') + '>' + s + ' seconds a picture</option>').join('');
     drawPick();
   }
   $('grid').addEventListener('click', (e) => {
     const t = e.target.closest('.tile');
     if (!t) return;
-    const src = t.dataset.src;
+    const src = t.dataset.src, d = e.target.closest('[data-drop]');
+    if (d) {
+      if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = 'Remove this picture?'; setTimeout(() => { if (d.isConnected) { d.dataset.sure = ''; d.textContent = 'Remove'; } }, 4000); return; }
+      return send({ drop: src }).then(() => { build(); say(''); }).catch((er) => say(er.message, true));
+    }
     ME.picks = ME.picks.includes(src) ? ME.picks.filter((x) => x !== src) : ME.picks.concat(src);
-    keep(); drawPick();
+    drawPick(); savePicks();
   });
-  $('all').addEventListener('click', () => { ME.picks = PICS.map((p) => p.src); keep(); drawPick(); });
-  $('none').addEventListener('click', () => { ME.picks = []; keep(); drawPick(); });
-  $('secs').addEventListener('change', (e) => { ME.secs = Number(e.target.value); keep(); });
+  $('all').addEventListener('click', () => { ME.picks = PICS.map((p) => p.src); drawPick(); savePicks(); });
+  $('none').addEventListener('click', () => { ME.picks = []; drawPick(); savePicks(); });
+  $('secs').addEventListener('change', (e) => { ME.secs = Number(e.target.value); savePicks(); });
   $('run').addEventListener('click', () => { full(true); run(); });
+
+  /* ---------- adding pictures ---------- */
+  // A picture is made 2000px at most and a JPEG in the browser, then goes straight to the bucket by a signed link.
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('unreadable')); im.src = url; });
+      const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('unreadable'))), 'image/jpeg', 0.88));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $('add').addEventListener('click', () => { if (!busy) $('files').click(); });
+  $('files').addEventListener('change', async () => {
+    const files = Array.from($('files').files || []);
+    $('files').value = '';
+    if (!files.length || busy) return;
+    busy = true; $('add').disabled = true;
+    let done = 0; const skipped = [];
+    try {
+      // One at a time, and each one is on the page as soon as it is up, so a dropped connection loses nothing.
+      for (const f of files) {
+        say('Adding ' + (done + skipped.length + 1) + ' of ' + files.length);
+        let blob;
+        try { blob = await shrink(f); } catch (e) { skipped.push(f.name); continue; }
+        const r = await fetch('/api/preshow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, sign: [{ type: 'image/jpeg' }] }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.puts) throw new Error(j.error || 'The pictures did not go up.');
+        const put = await fetch(j.puts[0].put, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: blob });
+        if (!put.ok) throw new Error('A picture did not go up.');
+        const had = ME.picks.slice();
+        await send({ add: [{ src: j.puts[0].url, cap: '' }] }, true);
+        ME.picks = had.concat(j.puts[0].url);
+        done++; build();
+      }
+      say(skipped.length ? done + ' added. ' + skipped.length + ' could not be read by this browser: ' + skipped.join(', ') : '', skipped.length > 0);
+    } catch (e) { say(done + ' added, then it stopped. ' + e.message, true); }
+    finally { busy = false; $('add').disabled = false; }
+  });
 
   /* ---------- the show ---------- */
   function put(n, first) {
@@ -147,7 +248,7 @@
   function run() {
     if (!chosen().length) return;
     document.body.classList.add('stage');
-    $('pick').hidden = true; $('show').hidden = false;
+    $('pick').hidden = true; $('door').hidden = true; $('show').hidden = false;
     paused = false; $('pauseBtn').textContent = 'Pause';
     $('ra').classList.remove('out'); $('rb').classList.add('out');
     put(0, true); tick(); wake();
@@ -157,10 +258,13 @@
     clearInterval(timer); timer = null;
     if (document.fullscreenElement) document.exitFullscreen();
     document.body.classList.remove('stage');
-    $('show').hidden = true; $('pick').hidden = false;
+    $('show').hidden = true;
     history.replaceState(null, '', location.pathname);
-    drawPick();
+    if (!KEY) return door();
+    $('pick').hidden = false;
+    load().then(() => build()).catch(() => {});
   }
+  function door() { document.body.classList.remove('stage'); $('show').hidden = true; $('pick').hidden = true; $('door').hidden = false; }
   function pause() { paused = !paused; $('pauseBtn').textContent = paused ? 'Play' : 'Pause'; tick(); }
   function step(d) { put(i + d); tick(); }
   function full(on) {
@@ -190,13 +294,43 @@
     else if (k === 'f' || k === 'F') full();
   });
 
-  fetch('/api/press').then((r) => r.json()).then((j) => {
-    PICS = ((j.kit && j.kit.bts) || []).map((b) => ({ src: String(b.w || b.f || '').replace(/^https:\/\/www\.watchabouna\.com\//, '/'), cap: b.cap || '' })).filter((p) => p.src);
-    // A picture that has left the kit leaves what he chose.
-    ME.picks = ME.picks.filter((s) => PICS.some((p) => p.src === s));
+  async function load() {
+    const [kit, row] = await Promise.all([
+      KIT.length ? null : fetch('/api/press').then((r) => r.json()),
+      fetch('/api/preshow?shots=1', { cache: 'no-store' }).then((r) => r.json())
+    ]);
+    if (kit) KIT = ((kit.kit && kit.kit.bts) || []).map((b) => ({ src: String(b.w || b.f || '').replace(/^https:\/\/www\.watchabouna\.com\//, '/'), cap: b.cap || '' })).filter((p) => p.src);
+    if (!row.shots) throw new Error('no row');
+    take(row.shots);
+  }
+  async function open() {
+    $('door').hidden = true; $('pick').hidden = false;
+    // What he chose on this machine before the row existed goes up once.
+    try {
+      const old = JSON.parse(localStorage.getItem('abouna-slideshow') || 'null');
+      if (old && Array.isArray(old.picks) && old.picks.length && !ME.picks.length) await send({ picks: old.picks.filter((x) => PICS.some((p) => p.src === x)), secs: old.secs });
+      localStorage.removeItem('abouna-slideshow');
+    } catch (e) {}
     build();
-    if (location.hash === '#run' && chosen().length) run();
-  }).catch(() => { $('say').textContent = 'The pictures did not load. Reload the page.'; });
+  }
+  $('gate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const k = e.target.k.value.trim();
+    if (!k) return;
+    $('dsay').textContent = 'Opening.';
+    const r = await fetch('/api/preshow?shots=1', { headers: { 'x-abouna-key': k }, cache: 'no-store' }).catch(() => null);
+    if (!r || !r.ok) { $('dsay').textContent = r && r.status === 401 ? 'Not it.' : 'That did not work. Try again.'; return; }
+    KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}
+    $('dsay').textContent = ''; e.target.reset();
+    open();
+  });
+  // Coming back to the page picks up what another machine added or chose.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && KEY && !$('pick').hidden && !busy && !saveTimer) load().then(() => build()).catch(() => {}); });
+
+  load().then(() => {
+    if (location.hash === '#run' && chosen().length) return run();
+    if (KEY) open(); else door();
+  }).catch(() => { door(); $('dsay').textContent = 'The pictures did not load. Reload the page.'; });
 })();
 </script>
 </body>

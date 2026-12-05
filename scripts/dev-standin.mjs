@@ -121,6 +121,9 @@ createServer(async (req, res) => {
   let p = url.pathname;
   if (p === '/drop') p = '/drop.html';
   if (p === '/preshow') p = '/preshow.html';
+  if (p === '/slideshow') p = '/slideshow.html';
+  // The press kit is public and only read, so /slideshow gets the real one.
+  if (p === '/api/press') { const r = await fetch('https://www.watchabouna.com/api/press'); res.setHeader('content-type', 'application/json'); return res.end(await r.text()); }
   if (p === '/') p = '/index.html';
   const f = join(ROOT, p);
   if (!existsSync(f) || p.includes('..')) { res.statusCode = 404; return res.end('no'); }
