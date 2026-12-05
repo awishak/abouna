@@ -135,13 +135,16 @@
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SECS = [5, 7, 10, 15, 20];
-  let KIT = [], PICS = [], ME = { extra: [], picks: [], secs: 7 }, KEY = '', i = 0, timer = null, idle = null, paused = false, busy = false;
-  try { KEY = sessionStorage.getItem('abouna-host') || ''; } catch (e) {}
+  let KIT = [], PICS = [], ME = { extra: [], picks: [], known: [], secs: 7 }, KEY = '', i = 0, timer = null, idle = null, paused = false, busy = false;
+  try { KEY = localStorage.getItem('abouna-host') || ''; } catch (e) {}
   // The show runs in the order of the page, whatever order he tapped them in. What he added comes first.
-  const chosen = () => PICS.filter((p) => ME.picks.includes(p.src));
+  // A picture the row has never heard of (one added to the home page since he last chose) is in until he taps it out.
+  const isOn = (src) => ME.picks.includes(src) || !ME.known.includes(src);
+  const chosen = () => PICS.filter((p) => isOn(p.src));
+  const settle = () => { ME.picks = chosen().map((p) => p.src); ME.known = PICS.map((p) => p.src); };
   const say = (t, err) => { $('say').textContent = t || ''; $('say').className = err ? 'err' : ''; };
   function take(shots) {
-    ME = { extra: shots.extra || [], picks: shots.picks || [], secs: SECS.includes(shots.secs) ? shots.secs : 7 };
+    ME = { extra: shots.extra || [], picks: shots.picks || [], known: shots.known || [], secs: SECS.includes(shots.secs) ? shots.secs : 7 };
     PICS = ME.extra.map((p) => ({ src: p.src, cap: p.cap || '', mine: true })).concat(KIT);
   }
   // Every change goes to the row and the page takes what the row then holds.
@@ -149,15 +152,15 @@
   async function send(change, mine) {
     const r = await fetch('/api/preshow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: KEY, shots: change }) });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401) { KEY = ''; try { sessionStorage.removeItem('abouna-host'); } catch (e) {} door(); throw new Error('The password is needed again.'); }
+    if (r.status === 401) { KEY = ''; try { localStorage.removeItem('abouna-host'); } catch (e) {} door(); throw new Error('The password is needed again.'); }
     if (!r.ok || !j.shots) throw new Error(j.error || 'That did not save. Try again.');
-    take(mine ? { ...j.shots, picks: ME.picks, secs: ME.secs } : j.shots);
+    take(mine ? { ...j.shots, picks: ME.picks, known: ME.known, secs: ME.secs } : j.shots);
   }
   // A run of quick taps is one save.
   let saveTimer = null;
   function savePicks() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { saveTimer = null; send({ picks: ME.picks.slice(), secs: ME.secs }, true).then(() => say('')).catch((e) => say(e.message, true)); }, 500);
+    saveTimer = setTimeout(() => { saveTimer = null; send({ picks: ME.picks.slice(), known: ME.known.slice(), secs: ME.secs }, true).then(() => say('')).catch((e) => say(e.message, true)); }, 500);
   }
 
   /* ---------- choosing ---------- */
@@ -165,7 +168,7 @@
     const n = chosen().length;
     $('count').textContent = n + ' selected';
     $('run').disabled = !n;
-    document.querySelectorAll('.tile').forEach((t) => { const on = ME.picks.includes(t.dataset.src); t.classList.toggle('on', on); t.querySelector('.pk').setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    document.querySelectorAll('.tile').forEach((t) => { const on = isOn(t.dataset.src); t.classList.toggle('on', on); t.querySelector('.pk').setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   function build() {
     $('grid').innerHTML = PICS.map((p) => '<div class="tile" data-src="' + esc(p.src) + '"><button type="button" class="pk"><img loading="lazy" src="' + esc(p.src) + '" alt=""><span class="in">Selected</span>' + (p.cap ? '<span>' + esc(p.cap) + '</span>' : '') + '</button>'
@@ -181,11 +184,12 @@
       if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = 'Remove this picture?'; setTimeout(() => { if (d.isConnected) { d.dataset.sure = ''; d.textContent = 'Remove'; } }, 4000); return; }
       return send({ drop: src }).then(() => { build(); say(''); }).catch((er) => say(er.message, true));
     }
+    settle();
     ME.picks = ME.picks.includes(src) ? ME.picks.filter((x) => x !== src) : ME.picks.concat(src);
     drawPick(); savePicks();
   });
-  $('all').addEventListener('click', () => { ME.picks = PICS.map((p) => p.src); drawPick(); savePicks(); });
-  $('none').addEventListener('click', () => { ME.picks = []; drawPick(); savePicks(); });
+  $('all').addEventListener('click', () => { settle(); ME.picks = PICS.map((p) => p.src); drawPick(); savePicks(); });
+  $('none').addEventListener('click', () => { settle(); ME.picks = []; drawPick(); savePicks(); });
   $('secs').addEventListener('change', (e) => { ME.secs = Number(e.target.value); savePicks(); });
   $('run').addEventListener('click', () => { full(true); run(); });
 
@@ -220,9 +224,10 @@
         if (!r.ok || !j.puts) throw new Error(j.error || 'The pictures did not go up.');
         const put = await fetch(j.puts[0].put, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: blob });
         if (!put.ok) throw new Error('A picture did not go up.');
+        settle();
         const had = ME.picks.slice();
         await send({ add: [{ src: j.puts[0].url, cap: '' }] }, true);
-        ME.picks = had.concat(j.puts[0].url);
+        ME.picks = had.concat(j.puts[0].url); ME.known = ME.known.concat(j.puts[0].url);
         done++; build();
       }
       say(skipped.length ? done + ' added. ' + skipped.length + ' could not be read by this browser: ' + skipped.join(', ') : '', skipped.length > 0);
@@ -306,11 +311,18 @@
   });
 
   async function load() {
-    const [kit, row] = await Promise.all([
+    const [kit, row, home] = await Promise.all([
       KIT.length ? null : fetch('/api/press').then((r) => r.json()),
-      fetch('/api/preshow?shots=1', { cache: 'no-store' }).then((r) => r.json())
+      fetch('/api/preshow?shots=1', { cache: 'no-store' }).then((r) => r.json()),
+      // The Behind the Scenes strip on the home page (reel-01.jpg and on), read off that page so a picture added there is here too.
+      KIT.length ? null : fetch('/').then((r) => r.text()).catch(() => '')
     ]);
-    if (kit) KIT = ((kit.kit && kit.kit.bts) || []).map((b) => ({ src: String(b.w || b.f || '').replace(/^https:\/\/www\.watchabouna\.com\//, '/'), cap: b.cap || '' })).filter((p) => p.src);
+    if (kit) {
+      KIT = ((kit.kit && kit.kit.bts) || []).map((b) => ({ src: String(b.w || b.f || '').replace(/^https:\/\/www\.watchabouna\.com\//, '/'), cap: b.cap || '' })).filter((p) => p.src);
+      const list = (String(home || '').match(/const all = \[([^\]]*)\]/) || [])[1] || '';
+      // Most of the strip is already in the kit; only what the kit does not have is added.
+      [...new Set(list.match(/reel-\d+\.jpe?g/g) || [])].filter((f) => !KIT.some((p) => p.src === '/' + f)).forEach((f) => KIT.push({ src: '/' + f, cap: '' }));
+    }
     if (!row.shots) throw new Error('no row');
     take(row.shots);
   }
@@ -319,7 +331,7 @@
     // What he chose on this machine before the row existed goes up once.
     try {
       const old = JSON.parse(localStorage.getItem('abouna-slideshow') || 'null');
-      if (old && Array.isArray(old.picks) && old.picks.length && !ME.picks.length) await send({ picks: old.picks.filter((x) => PICS.some((p) => p.src === x)), secs: old.secs });
+      if (old && Array.isArray(old.picks) && old.picks.length && !ME.picks.length && !ME.known.length) await send({ picks: old.picks.filter((x) => PICS.some((p) => p.src === x)), secs: old.secs });
       localStorage.removeItem('abouna-slideshow');
     } catch (e) {}
     build();
@@ -331,7 +343,7 @@
     $('dsay').textContent = 'Opening.';
     const r = await fetch('/api/preshow?shots=1', { headers: { 'x-abouna-key': k }, cache: 'no-store' }).catch(() => null);
     if (!r || !r.ok) { $('dsay').textContent = r && r.status === 401 ? 'Not it.' : 'That did not work. Try again.'; return; }
-    KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}
+    KEY = k; try { localStorage.setItem('abouna-host', k); } catch (err) {}
     $('dsay').textContent = ''; e.target.reset();
     open();
   });

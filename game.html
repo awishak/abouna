@@ -155,12 +155,12 @@
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LETTERS = 'ABCD';
   let KEY = '', S = null, off = 0, view = '', drawn = '', idle = null, rankTimer = null, busy = false;
-  try { KEY = sessionStorage.getItem('abouna-host') || ''; } catch (e) {}
+  try { KEY = localStorage.getItem('abouna-host') || ''; } catch (e) {}
 
   /* ---------- the server ---------- */
   async function load() {
     const r = await fetch('/api/game?host=1' + (view === 'control' ? '&top=1' : ''), { headers: { 'x-abouna-key': KEY }, cache: 'no-store' });
-    if (r.status === 401) { KEY = ''; try { sessionStorage.removeItem('abouna-host'); } catch (e) {} return door(); }
+    if (r.status === 401) { KEY = ''; try { localStorage.removeItem('abouna-host'); } catch (e) {} return door(); }
     const j = await r.json().catch(() => null);
     if (r.ok && j && j.admin) take(j);
   }
@@ -384,7 +384,7 @@
     const r = await fetch('/api/game?host=1', { headers: { 'x-abouna-key': k }, cache: 'no-store' }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!r || !r.ok) { $('say').textContent = j.error || 'That did not work. Try again.'; return; }
-    KEY = k; try { sessionStorage.setItem('abouna-host', k); } catch (err) {}
+    KEY = k; try { localStorage.setItem('abouna-host', k); } catch (err) {}
     $('say').textContent = ''; e.target.reset();
     take(j); show(location.hash === '#control' ? 'control' : 'screen');
   });

@@ -164,6 +164,10 @@ export default async function handler(req, res) {
       if (k && !admin(k)) return send(res, 401, { error: 'Not it.' });
       const s = await getState();
       if (k) return send(res, 200, await mine(s, now, { top: !!(req.query || {}).top }));
+      // The group quiz on /preshow is played out loud with no password (Andrew, 2026-12-04: "no passwords needed"),
+      // so the questions and answers are handed to anyone, but only while the phones are off. With the phones on
+      // the answers stay behind the password as before.
+      if ((req.query || {}).loud) return send(res, 200, s.on ? { on: true } : { on: false, title: TITLE, quiz: QUIZ });
       // A full room asks once a second each; the edge answers all of them from one read.
       // Only the bare address is held: his pages ask with ?host=1, so an answer kept for the room is never handed to him.
       if (!Object.keys(req.query || {}).length) res.setHeader('cache-control', 'public, s-maxage=1');

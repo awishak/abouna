@@ -94,7 +94,7 @@ function showNow(now) {
 }
 
 // The slide show at /slideshow (Andrew, 2026-12-04: "i want to upload a lot more behind the scenes"). One row,
-// 'abouna-slideshow': { extra: [{ src, cap }], picks: [src], secs, at }. extra is what he uploaded on top of the press
+// 'abouna-slideshow': { extra: [{ src, cap }], picks: [src], known: [src], secs, at }. extra is what he uploaded on top of the press
 // kit's behind the scenes set (pictures in this project's bucket, by the signed links below); picks is what plays.
 //   GET  ?shots=1                                   { shots }   anyone may read it, the pictures are public
 //   POST { k, shots: { add, drop, picks, secs } }   { shots }   each part is optional; the row is read, changed
@@ -107,7 +107,9 @@ const shotsOf = (d) => {
   const seen = new Set();
   const extra = (Array.isArray(d.extra) ? d.extra : []).map((p) => ({ src: own(p && p.src), cap: str(p && p.cap, 160) })).filter((p) => p.src && !seen.has(p.src) && seen.add(p.src)).slice(0, 600);
   const picks = [...new Set((Array.isArray(d.picks) ? d.picks : []).map(src).filter(Boolean))].slice(0, 800);
-  return { extra, picks, secs: SECS.includes(d.secs) ? d.secs : 7, at: str(d.at, 40) };
+  // known is every picture the page offered when he last chose. A picture that turns up later plays until he says no.
+  const known = [...new Set((Array.isArray(d.known) ? d.known : []).map(src).filter(Boolean))].slice(0, 1200);
+  return { extra, picks, known, secs: SECS.includes(d.secs) ? d.secs : 7, at: str(d.at, 40) };
 };
 async function shotsRow() {
   const r = await sb('/rest/v1/andrewishak_data?select=data&key=eq.' + encodeURIComponent(SHOTS));
@@ -120,6 +122,7 @@ async function shots(b, res) {
   if (Array.isArray(c.add)) { d.extra = d.extra.concat(c.add); d.picks = d.picks.concat(c.add.map((p) => p && p.src)); }
   if (c.drop) { d.extra = d.extra.filter((p) => p.src !== c.drop); d.picks = d.picks.filter((x) => x !== c.drop); }
   if (Array.isArray(c.picks)) d.picks = c.picks;
+  if (Array.isArray(c.known)) d.known = c.known;
   if (c.secs !== undefined) d.secs = Number(c.secs);
   const at = new Date().toISOString();
   const r = await sb('/rest/v1/andrewishak_data?select=key,data&on_conflict=key', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ key: SHOTS, data: { ...shotsOf(d), at }, updated_at: at }) });
