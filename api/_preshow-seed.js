@@ -22,6 +22,26 @@ export const SEED = [
   "pics": []
  },
  {
+  "id": "quiz",
+  "part": "pre",
+  "kind": "slide",
+  "title": "The city quiz",
+  "line": "",
+  "notes": "A quiz, Andrew about your city, at every screening.",
+  "link": "",
+  "pics": []
+ },
+ {
+  "id": "survey",
+  "part": "pre",
+  "kind": "slide",
+  "title": "The Coptic survey",
+  "line": "",
+  "notes": "A survey of this congregation. Real time, anonymous, the answers on the screen for the audience. Funny questions. I've always wanted to know more about the congregation, like what their favorite fast is. Pre-test it first. Build it over Thanksgiving. This could get dangerous with people writing bad stuff.",
+  "link": "",
+  "pics": []
+ },
+ {
   "id": "q-eat",
   "part": "pre",
   "kind": "slide",
@@ -68,26 +88,6 @@ export const SEED = [
   "title": "What was your favorite retreat and why?",
   "line": "",
   "notes": "",
-  "link": "",
-  "pics": []
- },
- {
-  "id": "quiz",
-  "part": "pre",
-  "kind": "slide",
-  "title": "The city quiz",
-  "line": "",
-  "notes": "A quiz, Andrew about your city, at every screening.",
-  "link": "",
-  "pics": []
- },
- {
-  "id": "survey",
-  "part": "pre",
-  "kind": "slide",
-  "title": "The Coptic survey",
-  "line": "",
-  "notes": "A survey of this congregation. Real time, anonymous, the answers on the screen for the audience. Funny questions. I've always wanted to know more about the congregation, like what their favorite fast is. Pre-test it first. Build it over Thanksgiving. This could get dangerous with people writing bad stuff.",
   "link": "",
   "pics": []
  },

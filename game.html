@@ -135,7 +135,7 @@
     <button type="button" data-p="back">Back</button>
     <span id="count"></span>
     <button type="button" data-p="next">Next</button>
-    <button type="button" data-p="control">Controls</button>
+    <button type="button" data-p="control">Admin</button>
     <button type="button" data-p="full">Full screen</button>
   </div>
 </div>
@@ -278,20 +278,22 @@
     clearTimeout(idle);
     idle = setTimeout(() => $('screen').classList.add('idle'), 2500);
   }
-  $('screen').addEventListener('mousemove', wake);
+  // Any movement, click or tap brings the bar back, so the way to Admin is never out of reach on a touch screen.
+  ['mousemove', 'pointerdown', 'touchstart'].forEach((t) => $('screen').addEventListener(t, wake, { passive: true }));
   $('screen').addEventListener('click', (e) => {
     const b = e.target.closest('[data-p]');
-    if (!b) return;
+    if (!b) return wake();
     ({ exit: () => { location.href = '/preshow'; }, back: () => go(backStep()), next: () => go(nextStep()), control: () => show('control'), full })[b.dataset.p]();
     wake();
   });
   document.addEventListener('keydown', (e) => {
     if (view !== 'screen' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    wake();
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); go(nextStep()); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); go(backStep()); }
     else if (k === 'Escape') location.href = '/preshow';
-    else if (k === 'c' || k === 'C') show('control');
+    else if (k === 'c' || k === 'C' || k === 'a' || k === 'A') show('control');
     else if (k === 'f' || k === 'F') full();
   });
 

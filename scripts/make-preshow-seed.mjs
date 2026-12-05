@@ -28,7 +28,9 @@ const by = (id) => show.find((p) => p.id === id);
 
 const pre = [
   { id: 'open', part: 'pre', kind: 'title', title: 'Abouna', line: 'Episode Two', notes: '', link: '', pics: [] },
-  ...['doors', 'q-eat', 'q-place', 'church', 'q-god', 'q-retreat', 'quiz', 'survey', 'heather'].map((id) => part(by(id))),
+  // His five questions come after the quiz (Andrew, 2026-12-04): api/preshow.js reads the quiz slide in after 'survey',
+  // so they sit after it here and the quiz lands just ahead of them.
+  ...['doors', 'quiz', 'survey', 'q-eat', 'q-place', 'church', 'q-god', 'q-retreat', 'heather'].map((id) => part(by(id))),
   { id: 'thanks-cast', part: 'pre', kind: 'people', title: 'Thank you', line: 'Cast', notes: '', link: '', pics: people('Cast') },
   { id: 'thanks-crew', part: 'pre', kind: 'people', title: 'Thank you', line: 'Crew', notes: '', link: '', pics: people('Crew') },
   { id: 'bts', part: 'pre', kind: 'slide', title: 'Behind the scenes', line: '', notes: '', link: '', pics: kit.bts.map((b) => ({ src: local(b.w || b.f), name: b.cap || '', sub: '' })) },
