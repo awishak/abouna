@@ -120,7 +120,8 @@
   .s.quiz .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 3vw; }
   .s.quiz .clock { font-family: var(--serif); font-weight: 600; font-size: clamp(44px, min(7vw, 11vh), 124px); line-height: 0.8; font-variant-numeric: lining-nums tabular-nums; }
   .s.quiz h2 { font-size: clamp(26px, min(3.7vw, 6.4vh), 68px); line-height: 1.08; text-wrap: pretty; }
-  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; align-content: center; min-height: 0; }
+  /* One column, A to D top to bottom (Andrew, 2026-12-04: "they need to be listed top to bottom"). */
+  .os { display: grid; grid-template-columns: 1fr; gap: 1.6vh; align-content: center; min-height: 0; }
   .o { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1.4vw; align-items: center; padding: 1.8vh 1.8vw; border: 1px solid var(--ink); border-radius: 4px; font-size: clamp(18px, min(2.3vw, 3.9vh), 42px); line-height: 1.2; overflow: hidden; }
   .o .k { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.3em; line-height: 1; position: relative; }
   .o .n { font-family: var(--serif); font-weight: 600; font-size: 1.3em; line-height: 1; font-variant-numeric: lining-nums tabular-nums; position: relative; }
