@@ -231,8 +231,19 @@
   });
 
   /* ---------- the show ---------- */
+  // The show is shuffled (Andrew, 2026-12-04: "randomize them for the slide show"): a new order each run, and a
+  // new one each time it comes round, never starting on the picture it just ended on.
+  let ORDER = [];
+  function shuffle(last) {
+    const a = chosen().slice();
+    for (let n = a.length - 1; n > 0; n--) { const m = Math.floor(Math.random() * (n + 1)); [a[n], a[m]] = [a[m], a[n]]; }
+    if (a.length > 1 && last && a[0].src === last.src) a.push(a.shift());
+    ORDER = a;
+  }
   function put(n, first) {
-    const list = chosen();
+    if (first || !ORDER.length) shuffle();
+    else if (n >= ORDER.length) { shuffle(ORDER[ORDER.length - 1]); n = 0; }
+    const list = ORDER;
     if (!list.length) return admin();
     i = (n + list.length) % list.length;
     const p = list[i], a = $('ra'), b = $('rb');
